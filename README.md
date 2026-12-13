@@ -10,6 +10,18 @@ Configurable modal dialog widget for [Ratatui](https://ratatui.rs): a framed box
 word-wrapped message, styled lines, buttons and a hint line. It sizes itself to its content,
 wipes what is behind it and is opaque.
 
+## Previews
+
+### Gallery: every style
+
+![Gallery](examples/vhs/generated/gallery.gif)
+
+### Moving the button selection
+
+![Buttons](examples/vhs/generated/buttons.gif)
+
+Regenerate with `vhs examples/vhs/gallery.tape` (GIFs are stored in Git LFS).
+
 ## Install
 
 ```sh
