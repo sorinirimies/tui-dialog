@@ -1,0 +1,69 @@
+# A single library crate at the repo root; `just bump X.Y.Z` edits the version
+# (and EXTRA_MANIFESTS).
+[package]
+name = "tui-dialog"
+version = "0.1.0"
+description = "Modal dialog widgets (alert, confirm, input, choice) for Ratatui TUI applications"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+authors = ["Sorin Albu-Irimies"]
+repository = "https://github.com/sorinirimies/tui-dialog"
+documentation = "https://docs.rs/tui-dialog"
+readme = "README.md"
+keywords = ["tui", "terminal", "ratatui", "dialog", "modal"]
+categories = ["command-line-interface"]
+exclude = [".cargo/", ".github/", ".gitea/", "scripts/", "fuzz/", "justfile", "cliff.toml", "deny.toml"]
+
+[lib]
+name = "tui_dialog"
+path = "src/lib.rs"
+
+[dependencies]
+ratatui = { version = "0.30", default-features = false }
+unicode-width = "0.2"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+# `pub` only for what another crate uses; then dead_code finds the rest.
+unreachable_pub = "warn"
+# Dead weight the compiler can see: -D warnings in the gate makes these errors.
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_qualifications = "warn"
+unused_macro_rules = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+wildcard_imports = "warn"
+enum_glob_use = "warn"
+unused_self = "warn"
+used_underscore_binding = "warn"
+mod_module_files = "warn"
+allow_attributes_without_reason = "warn"
+manual_let_else = "warn"
+redundant_clone = "warn"
+unimplemented = "warn"
+explicit_iter_loop = "warn"
+needless_collect = "warn"
+map_unwrap_or = "warn"
+uninlined_format_args = "warn"
+too_many_arguments = "warn"
+cognitive_complexity = "warn"
+too_many_lines = "warn"
+# Opt in once the crate is stable; fix or `#[expect]` every hit:
+# pedantic = { level = "warn", priority = -1 }
+
+[dev-dependencies]
+ratatui = { version = "0.30", features = ["crossterm"] }
+crossterm = "0.29"
+color-eyre = "0.6"
