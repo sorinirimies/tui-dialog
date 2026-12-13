@@ -1,4 +1,4 @@
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+use unicode_width::UnicodeWidthStr;
 
 /// Word-wraps `text` to lines at most `width` columns wide. `\n` starts a new line,
 /// words longer than `width` are split, and a line never starts or ends with the
@@ -43,16 +43,18 @@ fn wrap_paragraph(para: &str, width: usize, out: &mut Vec<String>) {
             line_w = w;
             continue;
         }
-        // Longer than a line: split by characters.
+        // Longer than a line: split by characters, measuring the string (not the sum
+        // of char widths: joiners and combining marks change it).
         for c in word.chars() {
-            let cw = c.width().unwrap_or(0);
-            if line_w > 0 && line_w + cw > width {
-                out.push(std::mem::take(&mut line));
-                line_w = 0;
-            }
+            let before = line.len();
             line.push(c);
-            line_w += cw;
+            if line.width() > width && before > 0 {
+                line.truncate(before);
+                out.push(std::mem::take(&mut line));
+                line.push(c);
+            }
         }
+        line_w = line.width();
     }
     if !any {
         out.push(String::new());
@@ -78,6 +80,15 @@ mod tests {
     #[test]
     fn keeps_blank_lines_and_collapses_spaces() {
         assert_eq!(wrap_text("a   b\n\nc", 10), ["a b", "", "c"]);
+    }
+
+    #[test]
+    fn joiners_do_not_break_the_width() {
+        for w in 1..6 {
+            for l in wrap_text("a\u{200d}\u{1f468}\u{200d}\u{1f469}bc\u{301}def", w) {
+                assert!(l.width() <= w || l.chars().count() == 1, "{l:?} > {w}");
+            }
+        }
     }
 
     #[test]
