@@ -4,6 +4,12 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.2.0](https://github.com/sorinirimies/tui-dialog/compare/v0.1.2...v0.2.0) — 2026-12-13
+
+### ✨ Features
+
+- DialogSize presets (Small to Full) and body scroll ([`5dba971`](https://github.com/sorinirimies/tui-dialog/commit/5dba97159f834857ffd64cc46ced096efa473449))
+
 ## [0.1.1](https://github.com/sorinirimies/tui-dialog/compare/v0.1.0...v0.1.1) — 2026-12-13
 
 ### ✨ Features
