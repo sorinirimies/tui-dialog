@@ -2,7 +2,7 @@
 # (and EXTRA_MANIFESTS).
 [package]
 name = "tui-dialogs"
-version = "0.1.1"
+version = "0.1.2"
 description = "Modal dialog widgets (alert, confirm, input, choice) for Ratatui TUI applications"
 edition = "2024"
 rust-version = "1.90"
