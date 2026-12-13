@@ -14,7 +14,7 @@ pub use button::Button;
 pub use dialog::Dialog;
 pub use layout::{centered, fit};
 pub use placement::Anchor;
-pub use size::Size;
+pub use size::{DialogSize, Size};
 pub use state::DialogState;
 pub use theme::DialogTheme;
 pub use tone::Tone;

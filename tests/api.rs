@@ -211,3 +211,66 @@ fn styled_hint_keeps_its_spans() {
     });
     assert!(found);
 }
+
+#[test]
+fn size_presets_set_width_and_height() {
+    use tui_dialogs::DialogSize;
+    let area = Rect::new(0, 0, 200, 50);
+    let at = |s| Dialog::new("t").message("x").size(s).rect_in(area);
+    assert_eq!(at(DialogSize::Small).width, 40);
+    assert_eq!(at(DialogSize::Medium).width, 60);
+    assert_eq!(at(DialogSize::Large), Rect::new(60, 10, 80, 30));
+    assert_eq!(at(DialogSize::Huge).width, 120); // 90 % of 200, capped
+    assert_eq!(at(DialogSize::Huge).height, 40);
+    assert_eq!(at(DialogSize::Full), area);
+    // A preset can be adjusted afterwards.
+    let r = Dialog::new("t")
+        .size(DialogSize::Large)
+        .height(Size::Fixed(9))
+        .rect_in(area);
+    assert_eq!((r.width, r.height), (80, 9));
+}
+
+#[test]
+fn scroll_moves_the_body_and_is_clamped() {
+    let lines = (0..30)
+        .map(|i| format!("line{i}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let d = Dialog::new("t")
+        .message(lines)
+        .height(Size::Fixed(8))
+        .width(Size::Fixed(20));
+    let first = |d: &Dialog| {
+        let mut buf = Buffer::empty(AREA);
+        let r = d.rect_in(AREA);
+        Widget::render(d, AREA, &mut buf);
+        text(&buf, r)[1].clone()
+    };
+    assert!(first(&d).contains("line0"));
+    assert!(first(&d.clone().scroll(5)).contains("line5"));
+    // Past the end: the last line stays visible.
+    assert!(first(&d.scroll(500)).contains("line24"));
+}
+
+#[test]
+fn every_preset_survives_tiny_areas() {
+    use tui_dialogs::DialogSize;
+    for s in [
+        DialogSize::Small,
+        DialogSize::Medium,
+        DialogSize::Large,
+        DialogSize::Huge,
+        DialogSize::Full,
+    ] {
+        let d = Dialog::new("t")
+            .size(s)
+            .message("hello")
+            .buttons(["a"])
+            .hint("h");
+        for w in 0..6 {
+            let a = Rect::new(0, 0, w, w);
+            Widget::render(&d, a, &mut Buffer::empty(Rect::new(0, 0, 8, 8)));
+        }
+    }
+}

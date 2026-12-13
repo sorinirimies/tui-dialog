@@ -16,6 +16,10 @@ wipes what is behind it and is opaque.
 
 ![Gallery](examples/vhs/generated/gallery.gif)
 
+### Size presets (`s` in the gallery)
+
+![Sizes](examples/vhs/generated/sizes.gif)
+
 ### Moving the button selection
 
 ![Buttons](examples/vhs/generated/buttons.gif)
@@ -63,14 +67,14 @@ assert_eq!(state.selected(), 1);
 | Frame | `borders`, `border_type`, `border_style`, `title_style`, `title_alignment`, `show_icon`, `icon`, `padding` |
 | Text | `body_alignment`, `hint_style`, `hint_alignment` |
 | Buttons | `button_style`, `selected_button_style`, `button_alignment`, `button_gap`, `button_brackets`, `equal_buttons` |
-| Size | `width` / `height` (`Size::Auto`, `Fixed`, `Percent`), `min_width`, `max_width`, `min_height`, `max_height` |
+| Size | `size` (presets `DialogSize::Small`, `Medium`, `Large`, `Huge`, `Full`), `width` / `height` (`Size::Auto`, `Fixed`, `Percent`), `min_width`, `max_width`, `min_height`, `max_height`, `scroll` |
 | Place | `anchor` (nine positions), `margin`, `offset` |
 | Effects | `opaque`, `dim_backdrop`, `shadow`, `shadow_style` |
 | Mouse | `button_areas`, `button_at`, `rect_in` |
 
 Also: `wrap_text` (width-aware word wrap), `fit` and `centered` (rectangles for your own popups).
 
-Try it: `cargo run --example gallery` (←/→ buttons, Tab next style, q quits).
+Try it: `cargo run --example gallery` (←/→ buttons, Tab next style, s next size, q quits).
 
 ## Development
 

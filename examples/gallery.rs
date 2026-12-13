@@ -1,5 +1,5 @@
 //! A tour of the dialog's styling: `cargo run --example gallery`
-//! (←/→ or h/l: button, Tab: next style, Enter: pick, q/Esc: quit).
+//! (←/→ or h/l: button, Tab: next style, s: next size, q/Esc: quit).
 
 use color_eyre::Result;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind};
@@ -10,7 +10,7 @@ use ratatui::{
     text::Line,
     widgets::{BorderType, Borders, Paragraph},
 };
-use tui_dialogs::{Anchor, Button, Dialog, DialogState, DialogTheme, Size, Tone};
+use tui_dialogs::{Anchor, Button, Dialog, DialogSize, DialogState, DialogTheme, Size, Tone};
 
 const STYLES: usize = 6;
 
@@ -77,21 +77,38 @@ fn dialog(style: usize) -> Dialog<'static> {
     }
 }
 
-fn draw(frame: &mut Frame, style: usize, state: &mut DialogState) {
+const SIZES: [DialogSize; 5] = [
+    DialogSize::Small,
+    DialogSize::Medium,
+    DialogSize::Large,
+    DialogSize::Huge,
+    DialogSize::Full,
+];
+
+fn draw(frame: &mut Frame, style: usize, size: Option<usize>, state: &mut DialogState) {
     let area = frame.area();
     frame.render_widget(
         Paragraph::new("Tab: next style · ←/→: button · q: quit\n\nbackground text ".repeat(40)),
         area,
     );
-    frame.render_stateful_widget(dialog(style), area, state);
+    let mut d = dialog(style);
+    if let Some(i) = size {
+        d = d.size(SIZES[i]).anchor(Anchor::Center).message(format!(
+            "Size {:?}: {}\n\nPress s for the next size.",
+            SIZES[i],
+            "The preset sets width and height; call width() or height() after it to adjust. "
+                .repeat(3)
+        ));
+    }
+    frame.render_stateful_widget(d, area, state);
 }
 
 fn main() -> Result<()> {
     color_eyre::install()?;
     ratatui::run(|terminal: &mut DefaultTerminal| {
-        let (mut style, mut state) = (0, DialogState::new(0));
+        let (mut style, mut size, mut state) = (0, None::<usize>, DialogState::new(0));
         loop {
-            terminal.draw(|f| draw(f, style, &mut state))?;
+            terminal.draw(|f| draw(f, style, size, &mut state))?;
             let Event::Key(key) = event::read()? else {
                 continue;
             };
@@ -100,7 +117,9 @@ fn main() -> Result<()> {
             }
             match key.code {
                 KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
+                KeyCode::Char('s') => size = Some(size.map_or(0, |i| (i + 1) % SIZES.len())),
                 KeyCode::Tab => {
+                    size = None;
                     style = (style + 1) % STYLES;
                     state = DialogState::new(0);
                 }

@@ -9,7 +9,7 @@ use ratatui::{
 };
 use unicode_width::UnicodeWidthStr;
 
-use crate::{Anchor, Button, DialogState, DialogTheme, Size, Tone, wrap_text};
+use crate::{Anchor, Button, DialogSize, DialogState, DialogTheme, Size, Tone, wrap_text};
 
 /// What goes in front of the title.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -82,6 +82,7 @@ pub struct Dialog<'a> {
     height: Size,
     min_height: u16,
     max_height: Option<u16>,
+    scroll: u16,
     anchor: Anchor,
     margin: u16,
     offset: (i16, i16),
@@ -140,6 +141,7 @@ impl<'a> Dialog<'a> {
             height: Size::Auto,
             min_height: 0,
             max_height: None,
+            scroll: 0,
             anchor: Anchor::Center,
             margin: 0,
             offset: (0, 0),
@@ -372,6 +374,24 @@ impl<'a> Dialog<'a> {
     }
 
     // ── Geometry ───────────────────────────────────────────────────────────
+
+    /// A ready-made width and height: [`DialogSize::Small`], `Medium` (default), `Large`,
+    /// `Huge` or `Full`. Call `width`, `height`, `max_width`… after it to adjust.
+    #[must_use]
+    pub const fn size(mut self, size: DialogSize) -> Self {
+        self.width = size.width();
+        self.height = size.height();
+        self.max_width = size.max_width();
+        self
+    }
+
+    /// Skips this many body lines (for a long message in a fixed-height dialog). The
+    /// buttons and hint stay put. Clamped so the last line is never scrolled past.
+    #[must_use]
+    pub const fn scroll(mut self, lines: u16) -> Self {
+        self.scroll = lines;
+        self
+    }
 
     /// Width: [`Size::Fixed`] (default 60), a [`Size::Percent`] of the area, or [`Size::Auto`] to fit the content.
     #[must_use]
@@ -772,8 +792,11 @@ impl<'a> Dialog<'a> {
         }
         buf.set_style(l.rect, self.base_style());
         self.block().render(l.rect, buf);
-        Paragraph::new(self.body(l.body.width))
+        let body = self.body(l.body.width);
+        let max_scroll = clamp_u16(body.len()).saturating_sub(l.body.height);
+        Paragraph::new(body)
             .alignment(self.body_alignment)
+            .scroll((self.scroll.min(max_scroll), 0))
             .render(l.body, buf);
         if let (Some(hint), Some(rect)) = (&self.hint, l.hint) {
             let style = self
