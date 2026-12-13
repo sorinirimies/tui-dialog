@@ -4,6 +4,12 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.1.1](https://github.com/sorinirimies/tui-dialog/compare/v0.1.0...v0.1.1) — 2026-12-13
+
+### ✨ Features
+
+- Hint accepts a styled Line ([`fc9cc26`](https://github.com/sorinirimies/tui-dialog/commit/fc9cc2654cc52ef79c85d9a70a516371b4ae8c3c))
+
 ## [0.1.0](https://github.com/sorinirimies/tui-dialog/releases/tag/v0.1.0) — 2026-12-13
 
 ### ✨ Features

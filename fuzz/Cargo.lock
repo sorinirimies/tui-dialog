@@ -410,20 +410,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "tui-dialog"
-version = "0.1.0"
-dependencies = [
- "ratatui",
- "unicode-width",
-]
-
-[[package]]
 name = "tui-dialog-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "ratatui",
- "tui-dialog",
+ "tui-dialogs",
+ "unicode-width",
+]
+
+[[package]]
+name = "tui-dialogs"
+version = "0.1.1"
+dependencies = [
+ "ratatui",
  "unicode-width",
 ]
 
