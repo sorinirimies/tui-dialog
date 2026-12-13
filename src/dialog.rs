@@ -53,7 +53,7 @@ pub struct Dialog<'a> {
     color: Option<ratatui::style::Color>,
     message: Option<Cow<'a, str>>,
     lines: Vec<Line<'a>>,
-    hint: Option<Cow<'a, str>>,
+    hint: Option<Line<'a>>,
     buttons: Vec<Button<'a>>,
     // Frame.
     borders: Borders,
@@ -190,9 +190,10 @@ impl<'a> Dialog<'a> {
         self
     }
 
-    /// Key hint under the buttons, e.g. `Enter: ok · Esc: cancel`.
+    /// Key hint under the buttons, e.g. `Enter: ok · Esc: cancel`. A [`Line`] keeps its own
+    /// span styles (e.g. bold keys); a string takes [`hint_style`](Self::hint_style).
     #[must_use]
-    pub fn hint(mut self, hint: impl Into<Cow<'a, str>>) -> Self {
+    pub fn hint(mut self, hint: impl Into<Line<'a>>) -> Self {
         self.hint = Some(hint.into());
         self
     }
@@ -594,7 +595,7 @@ impl<'a> Dialog<'a> {
             .max()
             .unwrap_or(0);
         let lines = self.lines.iter().map(Line::width).max().unwrap_or(0);
-        let hint = self.hint.as_deref().map_or(0, UnicodeWidthStr::width);
+        let hint = self.hint.as_ref().map_or(0, Line::width);
         let w = message
             .max(lines)
             .max(hint)
@@ -778,7 +779,7 @@ impl<'a> Dialog<'a> {
             let style = self
                 .hint_style
                 .unwrap_or_else(|| Style::new().fg(self.theme.muted_color()));
-            Paragraph::new(Line::styled(hint.to_string(), style))
+            Paragraph::new(hint.clone().patch_style(style))
                 .alignment(self.hint_alignment)
                 .render(rect, buf);
         }

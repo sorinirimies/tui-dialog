@@ -193,3 +193,21 @@ fn tiny_areas_do_not_panic() {
         }
     }
 }
+
+#[test]
+fn styled_hint_keeps_its_spans() {
+    use ratatui::text::{Line, Span};
+    let hint = Line::from(vec![
+        Span::styled("y", Style::new().fg(Color::Green)),
+        Span::raw(" yes"),
+    ]);
+    let d = Dialog::new("t").hint(hint);
+    let mut buf = Buffer::empty(AREA);
+    let r = d.rect_in(AREA);
+    Widget::render(&d, AREA, &mut buf);
+    let found = (r.x..r.right()).any(|x| {
+        let c = &buf[(x, r.bottom() - 2)];
+        c.symbol() == "y" && c.fg == Color::Green
+    });
+    assert!(found);
+}
