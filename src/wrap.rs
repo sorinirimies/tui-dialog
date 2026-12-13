@@ -36,7 +36,6 @@ fn wrap_paragraph(para: &str, width: usize, out: &mut Vec<String>) {
         }
         if line_w > 0 {
             out.push(std::mem::take(&mut line));
-            line_w = 0;
         }
         if w <= width {
             line.push_str(word);
