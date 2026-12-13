@@ -12,15 +12,20 @@ All notable changes to this project are documented here. It is generated from
 
 ### 🐛 Bug fixes
 
-- **wrap:** Drop dead assignment ([`280d8dd`](https://github.com/sorinirimies/tui-dialog/commit/280d8dd9751d483d86ceedcfd482c32daca7030d))
-- **wrap:** Measure split words by string width (fuzz crash) ([`78a30b7`](https://github.com/sorinirimies/tui-dialog/commit/78a30b7b008aeaeaf6cce8f5fc8ed6e104328eb5))
+- **wrap:** Drop dead assignment ([`b929407`](https://github.com/sorinirimies/tui-dialog/commit/b929407024e1c8f081e04a290bb39300d6693dc2))
+- **wrap:** Measure split words by string width (fuzz crash) ([`1f061bf`](https://github.com/sorinirimies/tui-dialog/commit/1f061bf2176252579342e1301b56661e3810eb5d))
 
 ### 📚 Documentation
 
 - VHS tapes and GIF previews (Git LFS) ([`b298a59`](https://github.com/sorinirimies/tui-dialog/commit/b298a59b883edfaa13c5e5e9a89c64279ec564de))
 
+### 📦 Dependencies
+
+- Nightly cargo update 2026-12-13 ([`8dc25b8`](https://github.com/sorinirimies/tui-dialog/commit/8dc25b8db3ddfdcbb603ff166769bd1020af8dac))
+
 ### 🔧 Chores
 
+- Rename crate to tui-dialogs (tui-dialog is taken on crates.io) ([`ebbd8ae`](https://github.com/sorinirimies/tui-dialog/commit/ebbd8ae5029f805d3ea4a401c5dea63540a7afe0))
 - **license:** Dual license under MIT OR Apache-2.0 ([`d50f379`](https://github.com/sorinirimies/tui-dialog/commit/d50f379fc5a8305a41379c5e285ab09c6558c99d))
 
 
