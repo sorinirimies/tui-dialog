@@ -7,9 +7,9 @@ use crate::Tone;
 ///
 /// ```
 /// use ratatui::style::Color;
-/// use tui_dialog::DialogTheme;
+/// use tui_dialogs::DialogTheme;
 /// let t = DialogTheme::default().error(Color::Rgb(255, 85, 85)).background(Color::Rgb(30, 30, 40));
-/// assert_eq!(t.color(tui_dialog::Tone::Error), Color::Rgb(255, 85, 85));
+/// assert_eq!(t.color(tui_dialogs::Tone::Error), Color::Rgb(255, 85, 85));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DialogTheme {

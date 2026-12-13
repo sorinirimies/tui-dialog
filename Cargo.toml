@@ -1,7 +1,7 @@
 # A single library crate at the repo root; `just bump X.Y.Z` edits the version
 # (and EXTRA_MANIFESTS).
 [package]
-name = "tui-dialog"
+name = "tui-dialogs"
 version = "0.1.0"
 description = "Modal dialog widgets (alert, confirm, input, choice) for Ratatui TUI applications"
 edition = "2024"
@@ -9,14 +9,14 @@ rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 authors = ["Sorin Albu-Irimies"]
 repository = "https://github.com/sorinirimies/tui-dialog"
-documentation = "https://docs.rs/tui-dialog"
+documentation = "https://docs.rs/tui-dialogs"
 readme = "README.md"
 keywords = ["tui", "terminal", "ratatui", "dialog", "modal"]
 categories = ["command-line-interface"]
 exclude = [".cargo/", ".github/", ".gitea/", "scripts/", "fuzz/", "justfile", "cliff.toml", "deny.toml"]
 
 [lib]
-name = "tui_dialog"
+name = "tui_dialogs"
 path = "src/lib.rs"
 
 [dependencies]

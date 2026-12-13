@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-tui-dialog = { path = ".." }
+tui-dialogs = { path = ".." }
 ratatui = { version = "0.30", default-features = false }
 unicode-width = "0.2"
 

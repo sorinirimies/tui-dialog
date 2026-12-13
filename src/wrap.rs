@@ -6,8 +6,8 @@ use unicode_width::UnicodeWidthStr;
 /// than `width` (e.g. a wide glyph in one column) stays on a line of its own.
 ///
 /// ```
-/// assert_eq!(tui_dialog::wrap_text("hello big world", 9), ["hello big", "world"]);
-/// assert_eq!(tui_dialog::wrap_text("a\n\nb", 5), ["a", "", "b"]);
+/// assert_eq!(tui_dialogs::wrap_text("hello big world", 9), ["hello big", "world"]);
+/// assert_eq!(tui_dialogs::wrap_text("a\n\nb", 5), ["a", "", "b"]);
 /// ```
 #[must_use]
 pub fn wrap_text(text: &str, width: usize) -> Vec<String> {

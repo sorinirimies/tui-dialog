@@ -4,7 +4,7 @@ use ratatui::layout::Rect;
 ///
 /// ```
 /// use ratatui::layout::Rect;
-/// let r = tui_dialog::fit(Rect::new(0, 0, 100, 30), 40, 10);
+/// let r = tui_dialogs::fit(Rect::new(0, 0, 100, 30), 40, 10);
 /// assert_eq!(r, Rect::new(30, 10, 40, 10));
 /// ```
 #[must_use]
@@ -25,7 +25,7 @@ pub fn fit(area: Rect, width: u16, height: u16) -> Rect {
 ///
 /// ```
 /// use ratatui::layout::Rect;
-/// let r = tui_dialog::centered(Rect::new(0, 0, 300, 60), 80, 80, 100);
+/// let r = tui_dialogs::centered(Rect::new(0, 0, 300, 60), 80, 80, 100);
 /// assert_eq!(r.width, 100);
 /// ```
 #[must_use]

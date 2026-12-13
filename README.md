@@ -3,8 +3,8 @@
 [![CI](https://github.com/sorinirimies/tui-dialog/actions/workflows/ci.yml/badge.svg)](https://github.com/sorinirimies/tui-dialog/actions/workflows/ci.yml)
 [![Security](https://github.com/sorinirimies/tui-dialog/actions/workflows/security.yml/badge.svg)](https://github.com/sorinirimies/tui-dialog/actions/workflows/security.yml)
 [![Fuzz](https://github.com/sorinirimies/tui-dialog/actions/workflows/fuzz.yml/badge.svg)](https://github.com/sorinirimies/tui-dialog/actions/workflows/fuzz.yml)
-[![crates.io](https://img.shields.io/crates/v/tui-dialog.svg)](https://crates.io/crates/tui-dialog)
-[![docs.rs](https://img.shields.io/docsrs/tui-dialog)](https://docs.rs/tui-dialog)
+[![crates.io](https://img.shields.io/crates/v/tui-dialogs.svg)](https://crates.io/crates/tui-dialogs)
+[![docs.rs](https://img.shields.io/docsrs/tui-dialogs)](https://docs.rs/tui-dialogs)
 
 Configurable modal dialog widget for [Ratatui](https://ratatui.rs): a framed box with title,
 word-wrapped message, styled lines, buttons and a hint line. It sizes itself to its content,
@@ -25,14 +25,14 @@ Regenerate with `vhs examples/vhs/gallery.tape` (GIFs are stored in Git LFS).
 ## Install
 
 ```sh
-cargo add tui-dialog
+cargo add tui-dialogs
 ```
 
 ## Use
 
 ```rust
 use ratatui::{buffer::Buffer, layout::Rect, widgets::{BorderType, StatefulWidget}};
-use tui_dialog::{Anchor, Dialog, DialogState, Tone};
+use tui_dialogs::{Anchor, Dialog, DialogState, Tone};
 
 let dialog = Dialog::new("Delete file")
     .tone(Tone::Warning)

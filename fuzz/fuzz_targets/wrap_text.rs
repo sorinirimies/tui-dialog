@@ -9,7 +9,7 @@ use unicode_width::UnicodeWidthStr;
 fuzz_target!(|data: (&str, u8, u8, u8)| {
     let (text, w, area_w, area_h) = data;
     let width = usize::from(w % 40);
-    let lines = tui_dialog::wrap_text(text, width);
+    let lines = tui_dialogs::wrap_text(text, width);
     if width == 0 {
         assert!(lines.is_empty());
     }
@@ -20,7 +20,7 @@ fuzz_target!(|data: (&str, u8, u8, u8)| {
     if width > 0 {
         assert_eq!(squeeze(&lines.concat()), squeeze(text));
     }
-    let dialog = tui_dialog::Dialog::new("t").message(text.to_owned()).buttons(["a", "b"]).hint("h");
+    let dialog = tui_dialogs::Dialog::new("t").message(text.to_owned()).buttons(["a", "b"]).hint("h");
     let area = Rect::new(0, 0, u16::from(area_w), u16::from(area_h));
     let mut buf = Buffer::empty(area);
     dialog.render(area, &mut buf);

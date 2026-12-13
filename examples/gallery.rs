@@ -10,7 +10,7 @@ use ratatui::{
     text::Line,
     widgets::{BorderType, Borders, Paragraph},
 };
-use tui_dialog::{Anchor, Button, Dialog, DialogState, DialogTheme, Size, Tone};
+use tui_dialogs::{Anchor, Button, Dialog, DialogState, DialogTheme, Size, Tone};
 
 const STYLES: usize = 6;
 

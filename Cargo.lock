@@ -1643,7 +1643,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tui-dialog"
+name = "tui-dialogs"
 version = "0.1.0"
 dependencies = [
  "color-eyre",

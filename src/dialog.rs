@@ -28,7 +28,7 @@ enum Icon<'a> {
 ///
 /// ```
 /// use ratatui::{buffer::Buffer, layout::Rect, widgets::StatefulWidget};
-/// use tui_dialog::{Dialog, DialogState, Tone};
+/// use tui_dialogs::{Dialog, DialogState, Tone};
 ///
 /// let dialog = Dialog::new("Delete file")
 ///     .tone(Tone::Warning)

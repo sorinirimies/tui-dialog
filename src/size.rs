@@ -14,7 +14,7 @@ impl Size {
     /// The length in `available` cells; [`Size::Auto`] gives `available`.
     ///
     /// ```
-    /// use tui_dialog::Size;
+    /// use tui_dialogs::Size;
     /// assert_eq!(Size::Percent(50).resolve(80), 40);
     /// assert_eq!(Size::Fixed(10).resolve(80), 10);
     /// ```

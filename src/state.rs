@@ -2,7 +2,7 @@
 /// and move it from your key handler; rendering keeps `count` in step with the dialog.
 ///
 /// ```
-/// use tui_dialog::DialogState;
+/// use tui_dialogs::DialogState;
 /// let mut s = DialogState::new(2);
 /// s.next();
 /// assert_eq!(s.selected(), 1);

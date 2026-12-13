@@ -7,7 +7,7 @@ use ratatui::style::Style;
 ///
 /// ```
 /// use ratatui::style::{Color, Style};
-/// use tui_dialog::Button;
+/// use tui_dialogs::Button;
 /// let b = Button::new("Delete").style(Style::new().fg(Color::Red));
 /// assert_eq!(b.label(), "Delete");
 /// let plain: Button = "Cancel".into();

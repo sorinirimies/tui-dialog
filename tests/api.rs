@@ -6,7 +6,7 @@ use ratatui::{
     style::{Color, Modifier, Style},
     widgets::{BorderType, StatefulWidget, Widget},
 };
-use tui_dialog::{Anchor, Button, Dialog, DialogState, DialogTheme, Size, Tone};
+use tui_dialogs::{Anchor, Button, Dialog, DialogState, DialogTheme, Size, Tone};
 
 const AREA: Rect = Rect::new(0, 0, 80, 24);
 

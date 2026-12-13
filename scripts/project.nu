@@ -22,7 +22,7 @@ export const BINS = []
 export const SIZE_BUDGET_KB = {default: 8192}
 
 # Crates published to crates.io, dependencies first.
-export const PUBLISH = ["tui-dialog"]
+export const PUBLISH = ["tui-dialogs"]
 
 # System packages (apt) every Linux job that compiles installs first, e.g. the
 # headers a GUI toolkit links against: ["libxkbcommon-dev"].
