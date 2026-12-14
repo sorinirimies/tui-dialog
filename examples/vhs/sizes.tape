@@ -1,4 +1,4 @@
-# Size presets. Run: vhs examples/vhs/sizes.tape
+# Size presets (PgDn). Run: vhs examples/vhs/sizes.tape
 Output examples/vhs/generated/sizes.gif
 
 Set Theme "Catppuccin Mocha"
@@ -11,17 +11,18 @@ Set Framerate 15
 Hide
 Type "cargo run -q --example gallery"
 Enter
-Sleep 6s
+Sleep 5s
 Show
-Type "s"
-Sleep 1500ms
-Type "s"
-Sleep 1500ms
-Type "s"
-Sleep 1500ms
-Type "s"
-Sleep 1500ms
-Type "s"
-Sleep 1500ms
-Type "q"
-Sleep 500ms
+Sleep 600ms
+PageDown
+Sleep 1300ms
+PageDown
+Sleep 1300ms
+PageDown
+Sleep 1300ms
+PageDown
+Sleep 1300ms
+PageDown
+Sleep 1300ms
+Escape
+Sleep 300ms

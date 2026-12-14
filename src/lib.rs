@@ -1,9 +1,13 @@
 #![doc = include_str!("../README.md")]
 
 mod button;
+mod choice;
 mod dialog;
+mod field;
+mod input;
 mod layout;
 mod placement;
+mod presets;
 mod size;
 mod state;
 mod theme;
@@ -11,7 +15,10 @@ mod tone;
 mod wrap;
 
 pub use button::Button;
+pub use choice::ChoiceState;
 pub use dialog::Dialog;
+pub use field::{Choices, Input, Progress};
+pub use input::InputState;
 pub use layout::{centered, fit};
 pub use placement::Anchor;
 pub use size::{DialogSize, Size};

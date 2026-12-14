@@ -30,6 +30,10 @@ cargo add tui-dialogs
 
 ![Sizes](examples/vhs/generated/sizes.gif)
 
+### Typing, lists, ticks and progress
+
+![Interactive](examples/vhs/generated/interactive.gif)
+
 ### Moving the button selection
 
 ![Buttons](examples/vhs/generated/buttons.gif)
@@ -62,11 +66,63 @@ StatefulWidget::render(&dialog, area, &mut buf, &mut state);
 assert_eq!(state.selected(), 1);
 ```
 
+## Ready-made dialogs
+
+One call each; every one returns a normal `Dialog`, so you can keep styling it.
+
+| Constructor | What you get |
+|-------------|--------------|
+| `Dialog::info`, `success`, `warning`, `error` | message, tone colour and icon, *OK* |
+| `Dialog::confirm` | *Yes* / *No* |
+| `Dialog::yes_no_cancel` | *Yes* / *No* / *Cancel* |
+| `Dialog::danger` | red, rounded, *Delete* / *Cancel* |
+| `Dialog::prompt(title, label, &InputState)` | one-line text field, *OK* / *Cancel* |
+| `Dialog::password(title, label, &InputState)` | the same, text shown as `•` |
+| `Dialog::choose(title, items, &ChoiceState)` | pick one row |
+| `Dialog::choose_many(title, items, &ChoiceState)` | tick several rows |
+| `Dialog::progress_bar(title, ratio)` | a bar with a percentage |
+| `Dialog::busy(title, tick)` | a moving bar and spinner for unknown work |
+| `Dialog::toast(tone, message)` | small notice, top right, no buttons |
+
+## Typing, lists and progress
+
+The widgets are stateless: the text, the cursor and the ticks live in small state types you
+keep in your app (`InputState`, `ChoiceState`, `DialogState`). Your key handler moves them,
+the dialog only draws them.
+
+```rust
+use ratatui::{buffer::Buffer, layout::Rect, widgets::StatefulWidget};
+use tui_dialogs::{ChoiceState, Dialog, DialogState, InputState};
+
+let mut name = InputState::with_text("report.pdf");
+name.insert('!');                       // from your key handler
+name.left();
+
+let mut files = ChoiceState::new(3);
+files.next();
+files.toggle();                         // Space ticks a row
+
+let area = Rect::new(0, 0, 80, 24);
+let mut buf = Buffer::empty(area);
+let mut buttons = DialogState::new(2);
+
+let rename = Dialog::prompt("Rename", "New name:", &name);
+StatefulWidget::render(&rename, area, &mut buf, &mut buttons);
+
+let pick = Dialog::choose_many("Archive", ["a.txt", "b.txt", "c.txt"], &files);
+StatefulWidget::render(&pick, area, &mut buf, &mut buttons);
+assert_eq!(files.checked(), [1]);
+```
+
+For a custom mix, put a field into any dialog: `.input(Input::new(&state).label("Name:").placeholder("…"))`,
+`.choices(Choices::new(items, &state).multi(true).max_rows(8))` or `.progress(Progress::new(0.4))`.
+A field sits between the message and the buttons.
+
 ## Configuration
 
 | Area | Methods |
 |------|---------|
-| Content | `title`, `footer`, `message`, `lines`, `hint`, `buttons` (strings or `Button` with its own style) |
+| Content | `title`, `footer`, `message`, `lines`, `hint` (string or styled `Line`), `buttons` (strings or `Button` with its own style), `input`, `choices`, `progress` |
 | Colour | `tone` (`Accent`, `Info`, `Success`, `Warning`, `Error`), `color`, `theme` (`DialogTheme`: one palette for every dialog), `style`, `message_style` |
 | Frame | `borders`, `border_type`, `border_style`, `title_style`, `title_alignment`, `show_icon`, `icon`, `padding` |
 | Text | `body_alignment`, `hint_style`, `hint_alignment` |
@@ -78,7 +134,7 @@ assert_eq!(state.selected(), 1);
 
 Also: `wrap_text` (width-aware word wrap), `fit` and `centered` (rectangles for your own popups).
 
-Try it: `cargo run --example gallery` (←/→ buttons, Tab next style, s next size, q quits).
+Try it: `cargo run --example gallery` (Tab next dialog, PgDn next size, ←/→ buttons, ↑/↓ lists, Esc quits).
 
 ## Development
 

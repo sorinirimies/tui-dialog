@@ -20,8 +20,25 @@ fuzz_target!(|data: (&str, u8, u8, u8)| {
     if width > 0 {
         assert_eq!(squeeze(&lines.concat()), squeeze(text));
     }
-    let dialog = tui_dialogs::Dialog::new("t").message(text.to_owned()).buttons(["a", "b"]).hint("h");
     let area = Rect::new(0, 0, u16::from(area_w), u16::from(area_h));
-    let mut buf = Buffer::empty(area);
-    dialog.render(area, &mut buf);
+    let dialog = tui_dialogs::Dialog::new("t").message(text.to_owned()).buttons(["a", "b"]).hint("h");
+    dialog.render(area, &mut Buffer::empty(area));
+
+    // The interactive rows: typed text, a cursor anywhere, a long list, any ratio.
+    let mut input = tui_dialogs::InputState::with_text(text);
+    for _ in 0..(w % 7) {
+        input.left();
+    }
+    let mut choices = tui_dialogs::ChoiceState::new(usize::from(w));
+    choices.select(usize::from(area_w));
+    let items: Vec<String> = text.split_whitespace().map(str::to_owned).collect();
+    for d in [
+        tui_dialogs::Dialog::prompt(text.to_owned(), text.to_owned(), &input),
+        tui_dialogs::Dialog::password("p", text.to_owned(), &input),
+        tui_dialogs::Dialog::choose_many(text.to_owned(), items, &choices),
+        tui_dialogs::Dialog::progress_bar("p", f64::from(area_w) / 100.0 - 1.0),
+        tui_dialogs::Dialog::busy("b", usize::from(area_h) * 31),
+    ] {
+        d.render(area, &mut Buffer::empty(area));
+    }
 });

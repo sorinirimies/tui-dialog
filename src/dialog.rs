@@ -9,7 +9,11 @@ use ratatui::{
 };
 use unicode_width::UnicodeWidthStr;
 
-use crate::{Anchor, Button, DialogSize, DialogState, DialogTheme, Size, Tone, wrap_text};
+use crate::field::{Content, Palette};
+use crate::{
+    Anchor, Button, Choices, DialogSize, DialogState, DialogTheme, Input, Progress, Size, Tone,
+    wrap_text,
+};
 
 /// What goes in front of the title.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -53,6 +57,7 @@ pub struct Dialog<'a> {
     color: Option<ratatui::style::Color>,
     message: Option<Cow<'a, str>>,
     lines: Vec<Line<'a>>,
+    content: Option<Content<'a>>,
     hint: Option<Line<'a>>,
     buttons: Vec<Button<'a>>,
     // Frame.
@@ -98,6 +103,7 @@ pub struct Dialog<'a> {
 struct Layout {
     rect: Rect,
     body: Rect,
+    content: Option<Rect>,
     hint: Option<Rect>,
     buttons: Vec<Rect>,
 }
@@ -116,6 +122,7 @@ impl<'a> Dialog<'a> {
             color: None,
             message: None,
             lines: Vec::new(),
+            content: None,
             hint: None,
             buttons: Vec::new(),
             borders: Borders::ALL,
@@ -189,6 +196,27 @@ impl<'a> Dialog<'a> {
     #[must_use]
     pub fn lines(mut self, lines: impl IntoIterator<Item = Line<'a>>) -> Self {
         self.lines = lines.into_iter().collect();
+        self
+    }
+
+    /// A text field between the message and the buttons (see [`Input`]).
+    #[must_use]
+    pub fn input(mut self, input: Input<'a>) -> Self {
+        self.content = Some(Content::Input(input));
+        self
+    }
+
+    /// A list to pick from between the message and the buttons (see [`Choices`]).
+    #[must_use]
+    pub fn choices(mut self, choices: Choices<'a>) -> Self {
+        self.content = Some(Content::Choices(choices));
+        self
+    }
+
+    /// A progress bar between the message and the buttons (see [`Progress`]).
+    #[must_use]
+    pub fn progress(mut self, progress: Progress) -> Self {
+        self.content = Some(Content::Progress(progress));
         self
     }
 
@@ -616,8 +644,13 @@ impl<'a> Dialog<'a> {
             .unwrap_or(0);
         let lines = self.lines.iter().map(Line::width).max().unwrap_or(0);
         let hint = self.hint.as_ref().map_or(0, Line::width);
+        let field = self
+            .content
+            .as_ref()
+            .map_or(0, |c| usize::from(c.natural_width()));
         let w = message
             .max(lines)
+            .max(field)
             .max(hint)
             .max(usize::from(self.button_row_width()));
         clamp_u16(w)
@@ -657,15 +690,17 @@ impl<'a> Dialog<'a> {
         let w = self.outer_width(area, chrome_w);
         let content_w = w.saturating_sub(chrome_w);
         let body_h = clamp_u16(self.body(content_w).len());
+        let field_h = self.content.as_ref().map_or(0, Content::height);
+        let button_h = u16::from(!self.buttons.is_empty());
+        let hint_h = u16::from(self.hint.is_some());
 
-        let has_buttons = !self.buttons.is_empty();
-        let mut rows = body_h;
-        if has_buttons {
-            rows = rows.saturating_add(u16::from(body_h > 0) + 1);
-        }
-        if self.hint.is_some() {
-            rows = rows.saturating_add(u16::from(rows > 0) + 1);
-        }
+        // Sections are one blank row apart.
+        let sections = [body_h, field_h, button_h, hint_h];
+        let shown = clamp_u16(sections.iter().filter(|h| **h > 0).count());
+        let rows = sections
+            .iter()
+            .fold(0u16, |a, h| a.saturating_add(*h))
+            .saturating_add(shown.saturating_sub(1));
         let h = match self.height {
             Size::Auto => rows.saturating_add(chrome_h),
             other => other.resolve(area.height),
@@ -687,38 +722,47 @@ impl<'a> Dialog<'a> {
                 .height
                 .saturating_sub(self.padding.top + self.padding.bottom),
         );
-        self.place_parts(rect, content, body_h)
+        self.place_parts(rect, content, [field_h, button_h, hint_h])
     }
 
-    /// Stack hint and buttons from the bottom of `content`; the body gets the rest.
-    fn place_parts(&self, rect: Rect, content: Rect, body_h: u16) -> Layout {
+    /// Stack hint, buttons and the field from the bottom of `content`, a blank row between
+    /// them; the body gets what is left.
+    fn place_parts(
+        &self,
+        rect: Rect,
+        content: Rect,
+        [field_h, button_h, hint_h]: [u16; 3],
+    ) -> Layout {
         let mut bottom = content.bottom();
-        let take_row = |bottom: &mut u16| {
-            (*bottom > content.y).then(|| {
-                *bottom -= 1;
-                *bottom
-            })
+        let mut placed = false;
+        // Reserve `rows` rows (plus the blank row above what is already placed).
+        let mut take = |rows: u16| -> Option<Rect> {
+            if rows == 0 {
+                return None;
+            }
+            if placed {
+                bottom = bottom.saturating_sub(1).max(content.y);
+            }
+            placed = true;
+            let rows = rows.min(bottom - content.y);
+            bottom -= rows;
+            (rows > 0).then(|| Rect::new(content.x, bottom, content.width, rows))
         };
-        let mut hint = None;
-        if self.hint.is_some() {
-            hint = take_row(&mut bottom).map(|y| Rect::new(content.x, y, content.width, 1));
-            if !self.buttons.is_empty() || body_h > 0 {
-                take_row(&mut bottom);
-            }
-        }
-        let mut buttons = Vec::new();
-        if !self.buttons.is_empty() {
-            if let Some(y) = take_row(&mut bottom) {
-                buttons = self.button_rects(content, y);
-            }
-            if body_h > 0 {
-                take_row(&mut bottom);
-            }
-        }
-        let body = Rect::new(content.x, content.y, content.width, bottom - content.y);
+        let hint = take(hint_h);
+        let button_row = take(button_h);
+        let field = take(field_h);
+        let buttons = button_row.map_or_else(Vec::new, |r| self.button_rects(content, r.y));
+        let above = u16::from(placed && bottom > content.y);
+        let body = Rect::new(
+            content.x,
+            content.y,
+            content.width,
+            bottom.saturating_sub(content.y).saturating_sub(above),
+        );
         Layout {
             rect,
             body,
+            content: field,
             hint,
             buttons,
         }
@@ -798,6 +842,13 @@ impl<'a> Dialog<'a> {
             .alignment(self.body_alignment)
             .scroll((self.scroll.min(max_scroll), 0))
             .render(l.body, buf);
+        if let (Some(content), Some(rect)) = (&self.content, l.content) {
+            let pal = Palette {
+                accent: self.accent(),
+                muted: self.theme.muted_color(),
+            };
+            content.render(rect, buf, &pal);
+        }
         if let (Some(hint), Some(rect)) = (&self.hint, l.hint) {
             let style = self
                 .hint_style

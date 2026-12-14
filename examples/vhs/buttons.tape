@@ -1,4 +1,4 @@
-# Moving the selection between buttons. Run: vhs examples/vhs/buttons.tape
+# Moving the button selection. Run: vhs examples/vhs/buttons.tape
 Output examples/vhs/generated/buttons.gif
 
 Set Theme "Catppuccin Mocha"
@@ -11,18 +11,15 @@ Set Framerate 15
 Hide
 Type "cargo run -q --example gallery"
 Enter
-Sleep 6s
-Tab
-Sleep 500ms
-Tab
-Sleep 500ms
+Sleep 5s
 Show
+Tab 2
 Sleep 1s
 Right
-Sleep 1s
+Sleep 900ms
 Left
-Sleep 1s
+Sleep 900ms
 Right
-Sleep 1500ms
-Type "q"
-Sleep 500ms
+Sleep 1200ms
+Escape
+Sleep 300ms

@@ -1,4 +1,4 @@
-# Tour of every dialog style. Run: vhs examples/vhs/gallery.tape
+# Tour of the notice, confirm and styling dialogs. Run: vhs examples/vhs/gallery.tape
 Output examples/vhs/generated/gallery.gif
 
 Set Theme "Catppuccin Mocha"
@@ -11,26 +11,20 @@ Set Framerate 15
 Hide
 Type "cargo run -q --example gallery"
 Enter
-Sleep 6s
+Sleep 5s
 Show
 Sleep 1500ms
 Right
-Sleep 800ms
-Left
-Sleep 1200ms
+Sleep 700ms
 Tab
-Sleep 2s
+Sleep 1500ms
 Tab
-Sleep 2s
-Right
-Sleep 1s
+Sleep 1500ms
 Tab
-Sleep 2s
+Sleep 1800ms
 Tab
-Sleep 2s
+Sleep 1500ms
 Tab
-Sleep 2s
-Tab
-Sleep 2s
-Type "q"
-Sleep 500ms
+Sleep 1800ms
+Type@0 "q"
+Sleep 300ms
