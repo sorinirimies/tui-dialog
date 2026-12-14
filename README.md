@@ -8,7 +8,7 @@
 [![Downloads](https://img.shields.io/crates/d/tui-dialogs)](https://crates.io/crates/tui-dialogs)
 [![Install](https://img.shields.io/badge/install-cargo%20add%20tui--dialogs-orange?logo=rust)](https://crates.io/crates/tui-dialogs)
 [![MSRV](https://img.shields.io/crates/msrv/tui-dialogs)](https://crates.io/crates/tui-dialogs)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/sorinirimies/tui-dialogs#license)
 
 Configurable modal dialog widget for [Ratatui](https://ratatui.rs): a framed box with title,
 word-wrapped message, styled lines, buttons and a hint line. It sizes itself to its content,
