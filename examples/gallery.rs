@@ -77,6 +77,47 @@ fn dialog(style: usize) -> Dialog<'static> {
     }
 }
 
+/// A stand-in app behind the dialog: a file list and a status bar.
+fn backdrop(frame: &mut Frame) {
+    use ratatui::layout::{Constraint, Layout};
+    use ratatui::widgets::{Block, List, ListItem};
+    let area = frame.area();
+    let [main, bar] = Layout::vertical([Constraint::Min(0), Constraint::Length(1)]).areas(area);
+    let files = [
+        ("▸ src/", "dir"),
+        ("  dialog.rs", "24 KB"),
+        ("  state.rs", "3 KB"),
+        ("  theme.rs", "5 KB"),
+        ("  wrap.rs", "4 KB"),
+        ("▸ examples/", "dir"),
+        ("▸ tests/", "dir"),
+        ("  Cargo.toml", "1 KB"),
+        ("  README.md", "6 KB"),
+        ("  report.pdf", "812 KB"),
+        ("  notes.txt", "2 KB"),
+        ("  todo.md", "1 KB"),
+    ];
+    let w = usize::from(main.width.saturating_sub(4));
+    let items = files.iter().map(|(n, sz)| {
+        let pad = w.saturating_sub(n.chars().count() + sz.len());
+        ListItem::new(format!("{n}{}{sz}", " ".repeat(pad)))
+    });
+    frame.render_widget(
+        List::new(items).style(Style::new().fg(Color::Gray)).block(
+            Block::bordered()
+                .border_type(BorderType::Rounded)
+                .border_style(Style::new().fg(Color::DarkGray))
+                .title(" my-project "),
+        ),
+        main,
+    );
+    frame.render_widget(
+        Paragraph::new(" Tab style · s size · ←/→ button · q quit")
+            .style(Style::new().fg(Color::Black).bg(Color::Gray)),
+        bar,
+    );
+}
+
 const SIZES: [DialogSize; 5] = [
     DialogSize::Small,
     DialogSize::Medium,
@@ -87,17 +128,12 @@ const SIZES: [DialogSize; 5] = [
 
 fn draw(frame: &mut Frame, style: usize, size: Option<usize>, state: &mut DialogState) {
     let area = frame.area();
-    frame.render_widget(
-        Paragraph::new("Tab: next style · ←/→: button · q: quit\n\nbackground text ".repeat(40)),
-        area,
-    );
+    backdrop(frame);
     let mut d = dialog(style);
     if let Some(i) = size {
         d = d.size(SIZES[i]).anchor(Anchor::Center).message(format!(
-            "Size {:?}: {}\n\nPress s for the next size.",
-            SIZES[i],
-            "The preset sets width and height; call width() or height() after it to adjust. "
-                .repeat(3)
+            "Size {:?}: width and height from one preset.",
+            SIZES[i]
         ));
     }
     frame.render_stateful_widget(d, area, state);

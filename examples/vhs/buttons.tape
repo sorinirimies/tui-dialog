@@ -2,10 +2,11 @@
 Output examples/vhs/generated/buttons.gif
 
 Set Theme "Catppuccin Mocha"
-Set Width 1200
-Set Height 500
-Set FontSize 14
-Set Padding 20
+Set Width 800
+Set Height 400
+Set FontSize 13
+Set Padding 12
+Set Framerate 15
 
 Hide
 Type "cargo run -q --example gallery"

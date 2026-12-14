@@ -24,7 +24,7 @@ wipes what is behind it and is opaque.
 
 ![Buttons](examples/vhs/generated/buttons.gif)
 
-Regenerate with `vhs examples/vhs/gallery.tape` (GIFs are stored in Git LFS).
+Regenerate with `vhs examples/vhs/<name>.tape` (GIFs are stored in Git LFS).
 
 ## Install
 
