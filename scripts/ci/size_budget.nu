@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Slim binaries: release profile and size budget
+# tui-dialogs — Slim binaries: release profile and size budget
 # ──────────────────────────────────────────────────────────────────────────────
 #   nu scripts/ci/size_budget.nu profile            the release profile keeps lto, codegen-units = 1, strip
 #   nu scripts/ci/size_budget.nu check [<target>]   every built binary is within SIZE_BUDGET_KB

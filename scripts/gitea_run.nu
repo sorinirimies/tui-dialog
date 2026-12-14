@@ -1,13 +1,13 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Start a Gitea workflow now (workflow_dispatch)
+# tui-dialogs — Start a Gitea workflow now (workflow_dispatch)
 # ──────────────────────────────────────────────────────────────────────────────
 # Env: GITEA_URL (e.g. http://192.168.1.44:3000), GITEA_TOKEN (repo scope).
 #
 # Usage: nu scripts/gitea_run.nu <workflow>     e.g. deps-update | security | fuzz
 # ──────────────────────────────────────────────────────────────────────────────
 
-export const REPO = "sorin/tui-dialog"
+export const REPO = "sorin/tui-dialogs"
 
 export def dispatch_url [base: string, workflow: string] {
     let file = if ($workflow | str ends-with ".yml") { $workflow } else { $"($workflow).yml" }

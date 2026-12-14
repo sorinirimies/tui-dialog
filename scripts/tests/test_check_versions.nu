@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# ── tui-dialog · test_check_versions.nu ───────────────────────────────────────
+# ── tui-dialogs · test_check_versions.nu ───────────────────────────────────────
 
 use std/assert
 use runner.nu *

@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Development tools: check or install
+# tui-dialogs — Development tools: check or install
 # ──────────────────────────────────────────────────────────────────────────────
 # Usage:
 #   nu scripts/tools.nu check git-cliff     fail with an install hint if missing

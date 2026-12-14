@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Install the system packages a Linux build needs
+# tui-dialogs — Install the system packages a Linux build needs
 # ──────────────────────────────────────────────────────────────────────────────
 # Installs APT (scripts/project.nu) with apt-get, e.g. the headers a GUI toolkit
 # links against. Does nothing off Linux or when APT is empty. Every CI job that

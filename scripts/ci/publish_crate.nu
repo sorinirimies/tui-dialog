@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Publish crates to crates.io, idempotently
+# tui-dialogs — Publish crates to crates.io, idempotently
 # ──────────────────────────────────────────────────────────────────────────────
 # Publishes one crate, or every crate in PUBLISH (scripts/project.nu) in order.
 # No CARGO_REGISTRY_TOKEN ⇒ skip (forks, first setup). "already exists" ⇒ success,

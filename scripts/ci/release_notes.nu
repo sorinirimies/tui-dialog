@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Release notes
+# tui-dialogs — Release notes
 # ──────────────────────────────────────────────────────────────────────────────
 # Writes RELEASE_NOTES.md for a tag: install instructions plus this release's
 # section of the changelog (git-cliff --latest; the workflow runs at the tag, so
@@ -31,12 +31,12 @@ export def install_lines []: nothing -> list<string> {
 # The notes text for `version` with the changelog section `changes`.
 export def notes [version: string, changes: string]: nothing -> string {
     [
-        $"# tui-dialog ($version)"
+        $"# tui-dialogs ($version)"
         ""
-        $"Add it from crates.io \(docs: https://docs.rs/tui-dialog/($version)\):"
+        $"Add it from crates.io \(docs: https://docs.rs/tui-dialogs/($version)\):"
         ""
         "```sh"
-        "cargo add tui-dialog"
+        "cargo add tui-dialogs"
         "```"
         ""
         "## Changes"

@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — One git operation on every remote
+# tui-dialogs — One git operation on every remote
 # ──────────────────────────────────────────────────────────────────────────────
 # GitHub (origin), Gitea (gitea-starscream) and Codeberg (codeberg) are independent hosts, no mirroring.
 # Unconfigured remotes are skipped; a failing remote doesn't stop the others, but
@@ -14,9 +14,9 @@
 # ──────────────────────────────────────────────────────────────────────────────
 
 export const REMOTES = {
-    origin: "git@github.com:sorinirimies/tui-dialog.git"
-    gitea-starscream: "gitea@192.168.1.44:sorin/tui-dialog.git"
-    codeberg: "ssh://git@codeberg.org/sorinirimies/tui-dialog.git"
+    origin: "git@github.com:sorinirimies/tui-dialogs.git"
+    gitea-starscream: "gitea@192.168.1.44:sorin/tui-dialogs.git"
+    codeberg: "ssh://git@codeberg.org/sorinirimies/tui-dialogs.git"
 }
 
 # The wanted remotes that are configured, in REMOTES order.

@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — `#[allow]` that should be `#[expect]`
+# tui-dialogs — `#[allow]` that should be `#[expect]`
 # ──────────────────────────────────────────────────────────────────────────────
 #   nu scripts/ci/lint_audit.nu          list every #[allow(..)] / #![allow(..)]; exit 1 when there are some
 #   nu scripts/ci/lint_audit.nu --fix    rewrite them to #[expect(..)], then run `just check-all`

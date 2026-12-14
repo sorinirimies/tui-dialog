@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Bump the version
+# tui-dialogs — Bump the version
 # ──────────────────────────────────────────────────────────────────────────────
 # Usage:
 #   nu scripts/bump_version.nu <new_version> [--yes] [--skip-checks] [--check]

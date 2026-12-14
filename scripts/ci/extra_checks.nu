@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # ──────────────────────────────────────────────────────────────────────────────
-# tui-dialog — Checks outside the quality gate (nightly and PR jobs, `just` recipes)
+# tui-dialogs — Checks outside the quality gate (nightly and PR jobs, `just` recipes)
 # ──────────────────────────────────────────────────────────────────────────────
 #   nu scripts/ci/extra_checks.nu features     cargo hack --each-feature (skips without [features])
 #   nu scripts/ci/extra_checks.nu semver       cargo semver-checks against the published crate (library)
@@ -34,7 +34,7 @@ def "main features" [] {
 
 def "main semver" [] {
     let name = (open Cargo.toml | get package.name)
-    let status = (http get --allow-errors --full -H [User-Agent "tui-dialog-ci"] $"https://crates.io/api/v1/crates/($name)" | get status)
+    let status = (http get --allow-errors --full -H [User-Agent "tui-dialogs-ci"] $"https://crates.io/api/v1/crates/($name)" | get status)
     let why = (semver_skip $status)
     if $why != null { print -e $why; return }
     cargo semver-checks

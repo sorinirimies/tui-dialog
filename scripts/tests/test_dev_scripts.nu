@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# ── tui-dialog · test_dev_scripts.nu ──────────────────────────────────
+# ── tui-dialogs · test_dev_scripts.nu ──────────────────────────────────
 # The justfile's helpers: remotes, tools, Gitea dispatch, fuzzing.
 
 use std/assert

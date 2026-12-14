@@ -1,8 +1,8 @@
-# tui-dialog
+# tui-dialogs
 
-[![CI](https://github.com/sorinirimies/tui-dialog/actions/workflows/ci.yml/badge.svg)](https://github.com/sorinirimies/tui-dialog/actions/workflows/ci.yml)
-[![Security](https://github.com/sorinirimies/tui-dialog/actions/workflows/security.yml/badge.svg)](https://github.com/sorinirimies/tui-dialog/actions/workflows/security.yml)
-[![Fuzz](https://github.com/sorinirimies/tui-dialog/actions/workflows/fuzz.yml/badge.svg)](https://github.com/sorinirimies/tui-dialog/actions/workflows/fuzz.yml)
+[![CI](https://github.com/sorinirimies/tui-dialogs/actions/workflows/ci.yml/badge.svg)](https://github.com/sorinirimies/tui-dialogs/actions/workflows/ci.yml)
+[![Security](https://github.com/sorinirimies/tui-dialogs/actions/workflows/security.yml/badge.svg)](https://github.com/sorinirimies/tui-dialogs/actions/workflows/security.yml)
+[![Fuzz](https://github.com/sorinirimies/tui-dialogs/actions/workflows/fuzz.yml/badge.svg)](https://github.com/sorinirimies/tui-dialogs/actions/workflows/fuzz.yml)
 [![crates.io](https://img.shields.io/crates/v/tui-dialogs.svg)](https://crates.io/crates/tui-dialogs)
 [![docs.rs](https://img.shields.io/docsrs/tui-dialogs)](https://docs.rs/tui-dialogs)
 

@@ -1,4 +1,4 @@
-# tui-dialog — task runner
+# tui-dialogs — task runner
 # Recipes run in Nushell; anything longer than a line lives in scripts/*.nu (tested).
 # Install: cargo install just nu git-cliff   — then `just install-tools`
 # Usage:   just <task>

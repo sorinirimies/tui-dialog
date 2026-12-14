@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# ── tui-dialog · test_validate_tag.nu ─────────────────────────────────────────
+# ── tui-dialogs · test_validate_tag.nu ─────────────────────────────────────────
 # Tests for scripts/ci/validate_tag.nu — tag validation and version extraction.
 
 use std/assert
