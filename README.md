@@ -5,10 +5,20 @@
 [![Fuzz](https://github.com/sorinirimies/tui-dialogs/actions/workflows/fuzz.yml/badge.svg)](https://github.com/sorinirimies/tui-dialogs/actions/workflows/fuzz.yml)
 [![crates.io](https://img.shields.io/crates/v/tui-dialogs.svg)](https://crates.io/crates/tui-dialogs)
 [![docs.rs](https://img.shields.io/docsrs/tui-dialogs)](https://docs.rs/tui-dialogs)
+[![Downloads](https://img.shields.io/crates/d/tui-dialogs)](https://crates.io/crates/tui-dialogs)
+[![Install](https://img.shields.io/badge/install-cargo%20add%20tui--dialogs-orange?logo=rust)](https://crates.io/crates/tui-dialogs)
+[![MSRV](https://img.shields.io/crates/msrv/tui-dialogs)](https://crates.io/crates/tui-dialogs)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE)
 
 Configurable modal dialog widget for [Ratatui](https://ratatui.rs): a framed box with title,
 word-wrapped message, styled lines, buttons and a hint line. It sizes itself to its content,
 wipes what is behind it and is opaque.
+
+## Install
+
+```sh
+cargo add tui-dialogs
+```
 
 ## Previews
 
@@ -25,12 +35,6 @@ wipes what is behind it and is opaque.
 ![Buttons](examples/vhs/generated/buttons.gif)
 
 Regenerate with `vhs examples/vhs/<name>.tape` (GIFs are stored in Git LFS).
-
-## Install
-
-```sh
-cargo add tui-dialogs
-```
 
 ## Use
 
