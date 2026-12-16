@@ -1,3 +1,6 @@
+#[cfg(feature = "crossterm")]
+use ratatui::crossterm::event::KeyEvent;
+
 /// Which row of a [`Choices`](crate::Choices) list the cursor is on, and which rows are
 /// ticked (multi-select). Keep it in your app state and move it from your key handler.
 ///
@@ -114,6 +117,48 @@ impl ChoiceState {
     }
 }
 
+#[cfg(feature = "crossterm")]
+impl ChoiceState {
+    /// Move and tick from a key event: ↑/↓ (or `k`/`j`), PageUp/PageDown (five rows), Home/End
+    /// and Space. Returns whether the key was used; Enter and Esc are left to you.
+    ///
+    /// ```
+    /// use ratatui::crossterm::event::{KeyCode, KeyEvent};
+    /// use tui_dialogs::ChoiceState;
+    /// let mut s = ChoiceState::new(3);
+    /// assert!(s.handle_key(KeyEvent::from(KeyCode::Down)));
+    /// assert!(s.handle_key(KeyEvent::from(KeyCode::Char(' '))));
+    /// assert_eq!((s.selected(), s.checked()), (1, vec![1]));
+    /// ```
+    pub fn handle_key(&mut self, key: KeyEvent) -> bool {
+        use ratatui::crossterm::event::{KeyCode, KeyEventKind};
+        if key.kind == KeyEventKind::Release {
+            return false;
+        }
+        match key.code {
+            KeyCode::Down | KeyCode::Char('j') => self.next(),
+            KeyCode::Up | KeyCode::Char('k') => self.prev(),
+            KeyCode::PageDown => (0..5).for_each(|_| self.step_down()),
+            KeyCode::PageUp => (0..5).for_each(|_| self.step_up()),
+            KeyCode::Home => self.first(),
+            KeyCode::End => self.last(),
+            KeyCode::Char(' ') => self.toggle(),
+            _ => return false,
+        }
+        true
+    }
+
+    /// Down without wrapping (paging stops at the end).
+    fn step_down(&mut self) {
+        self.select((self.selected + 1).min(self.checked.len().saturating_sub(1)));
+    }
+
+    /// Up without wrapping.
+    fn step_up(&mut self) {
+        self.selected = self.selected.saturating_sub(1);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,5 +184,28 @@ mod tests {
         assert_eq!((s.selected(), s.checked()), (2, vec![1]));
         s.set_len(0);
         assert_eq!(s.selected(), 0);
+    }
+
+    #[cfg(feature = "crossterm")]
+    #[test]
+    fn keys_move_page_and_tick_without_panicking_on_empty_lists() {
+        use ratatui::crossterm::event::{KeyCode, KeyEvent};
+        let key = |c| KeyEvent::from(c);
+        let mut s = ChoiceState::new(8);
+        assert!(s.handle_key(key(KeyCode::PageDown)));
+        assert_eq!(s.selected(), 5);
+        assert!(s.handle_key(key(KeyCode::PageDown)));
+        assert_eq!(s.selected(), 7, "paging stops at the end");
+        assert!(s.handle_key(key(KeyCode::Home)) && s.selected() == 0);
+        assert!(!s.handle_key(key(KeyCode::Enter)));
+        let mut empty = ChoiceState::new(0);
+        for c in [
+            KeyCode::Down,
+            KeyCode::PageUp,
+            KeyCode::End,
+            KeyCode::Char(' '),
+        ] {
+            empty.handle_key(key(c));
+        }
     }
 }

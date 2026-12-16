@@ -6,7 +6,8 @@ use std::borrow::Cow;
 use ratatui::{text::Line, widgets::Borders};
 
 use crate::{
-    Anchor, ChoiceState, Choices, Dialog, DialogSize, Input, InputState, Progress, Size, Tone,
+    Anchor, ChoiceState, Choices, Dialog, DialogSize, Form, Input, InputState, Progress, Size,
+    Strength, Tone, Validator,
 };
 
 macro_rules! notice {
@@ -100,6 +101,53 @@ impl<'a> Dialog<'a> {
         Self::new(title)
             .tone(Tone::Warning)
             .input(Input::new(state).label(label).masked())
+            .buttons(["OK", "Cancel"])
+    }
+
+    /// Choose a new password: two masked fields (the password and its confirmation), a strength
+    /// meter, and the first broken rule of `policy` under the password once something is typed.
+    /// The confirmation shows `Passwords do not match` until it equals the password. `focus` is
+    /// 0 or 1 (see [`FormState`](crate::FormState)); `reveal` shows the real text.
+    ///
+    /// Check [`Validator::check_confirmed`] before accepting the dialog.
+    ///
+    /// ```
+    /// use tui_dialogs::{Dialog, InputState, Validator};
+    /// let (pw, again) = (InputState::with_text("hunter2"), InputState::new());
+    /// let d = Dialog::set_password("New password", &pw, &again, 0, false, &Validator::password());
+    /// # let _ = d;
+    /// ```
+    #[must_use]
+    pub fn set_password(
+        title: impl Into<Line<'a>>,
+        password: &'a InputState,
+        confirm: &'a InputState,
+        focus: usize,
+        reveal: bool,
+        policy: &Validator,
+    ) -> Self {
+        let typed = !password.is_empty();
+        let problem = typed
+            .then(|| policy.first_error(password.value()))
+            .flatten();
+        let mismatch = (!confirm.is_empty() && confirm.value() != password.value())
+            .then_some("Passwords do not match");
+        let mut first = Input::new(password)
+            .label("Password:")
+            .masked()
+            .reveal(reveal);
+        if typed {
+            first = first.strength(Strength::of(password.value()));
+        }
+        let first = first.error(problem);
+        let second = Input::new(confirm)
+            .label("Repeat:")
+            .masked()
+            .reveal(reveal)
+            .error(mismatch);
+        Self::new(title)
+            .tone(Tone::Warning)
+            .form(Form::new([first, second]).focus(focus).gap(1))
             .buttons(["OK", "Cancel"])
     }
 

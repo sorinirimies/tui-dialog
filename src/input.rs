@@ -1,3 +1,6 @@
+#[cfg(feature = "crossterm")]
+use ratatui::crossterm::event::KeyEvent;
+
 /// The text of an [`Input`](crate::Input) and the cursor in it. Keep it in your app state
 /// and feed it from your key handler (`insert` for characters, `backspace`, `left`, …).
 ///
@@ -125,6 +128,19 @@ impl InputState {
         }
     }
 
+    /// Delete everything before the cursor (Ctrl+U).
+    pub fn delete_to_start(&mut self) {
+        let at = self.byte(self.cursor);
+        self.text.drain(..at);
+        self.cursor = 0;
+    }
+
+    /// Delete everything from the cursor on (Ctrl+K).
+    pub fn delete_to_end(&mut self) {
+        let at = self.byte(self.cursor);
+        self.text.truncate(at);
+    }
+
     fn char_before(&self) -> Option<char> {
         self.cursor
             .checked_sub(1)
@@ -167,6 +183,51 @@ impl InputState {
     pub fn take(&mut self) -> String {
         self.cursor = 0;
         std::mem::take(&mut self.text)
+    }
+}
+
+#[cfg(feature = "crossterm")]
+impl InputState {
+    /// Edit the text from a key event: characters, Backspace, Delete, ←/→, Home/End, and
+    /// Ctrl+W (word), Ctrl+U (to start), Ctrl+K (to end), Ctrl+A / Ctrl+E (start / end).
+    /// Returns whether the key was used; Enter, Esc, Tab and ↑/↓ are left to you. Key releases
+    /// are ignored (Windows sends them).
+    ///
+    /// ```
+    /// use ratatui::crossterm::event::{KeyCode, KeyEvent};
+    /// use tui_dialogs::InputState;
+    /// let mut s = InputState::new();
+    /// assert!(s.handle_key(KeyEvent::from(KeyCode::Char('h'))));
+    /// assert!(s.handle_key(KeyEvent::from(KeyCode::Char('i'))));
+    /// assert!(!s.handle_key(KeyEvent::from(KeyCode::Enter)));
+    /// assert_eq!(s.value(), "hi");
+    /// ```
+    pub fn handle_key(&mut self, key: KeyEvent) -> bool {
+        use ratatui::crossterm::event::{KeyCode, KeyEventKind, KeyModifiers};
+        if key.kind == KeyEventKind::Release {
+            return false;
+        }
+        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        if key.modifiers.contains(KeyModifiers::ALT) {
+            return false;
+        }
+        match key.code {
+            KeyCode::Char('w') if ctrl => self.delete_word(),
+            KeyCode::Char('u') if ctrl => self.delete_to_start(),
+            KeyCode::Char('k') if ctrl => self.delete_to_end(),
+            KeyCode::Char('a') if ctrl => self.home(),
+            KeyCode::Char('e') if ctrl => self.end(),
+            KeyCode::Char(_) if ctrl => return false,
+            KeyCode::Char(c) => self.insert(c),
+            KeyCode::Backspace => self.backspace(),
+            KeyCode::Delete => self.delete(),
+            KeyCode::Left => self.left(),
+            KeyCode::Right => self.right(),
+            KeyCode::Home => self.home(),
+            KeyCode::End => self.end(),
+            _ => return false,
+        }
+        true
     }
 }
 
@@ -217,5 +278,49 @@ mod tests {
         assert_eq!(s.take(), "ab");
         assert!(s.is_empty());
         assert_eq!(s.cursor(), 0);
+    }
+
+    #[test]
+    fn delete_to_start_and_end_split_at_the_cursor() {
+        let mut s = InputState::with_text("héllo wörld");
+        s.home();
+        for _ in 0..5 {
+            s.right();
+        }
+        s.delete_to_end();
+        assert_eq!(s.value(), "héllo");
+        s.left();
+        s.delete_to_start();
+        assert_eq!(s.value(), "o");
+        assert_eq!(s.cursor(), 0);
+    }
+
+    #[cfg(feature = "crossterm")]
+    #[test]
+    fn handle_key_edits_and_ignores_the_rest() {
+        use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+        let mut s = InputState::new();
+        let key = |c| KeyEvent::from(c);
+        for c in "one two".chars() {
+            assert!(s.handle_key(key(KeyCode::Char(c))));
+        }
+        let ctrl = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL);
+        assert!(s.handle_key(ctrl('w')));
+        assert_eq!(s.value(), "one ");
+        assert!(s.handle_key(ctrl('u')));
+        assert!(s.is_empty());
+        assert!(
+            !s.handle_key(ctrl('c')),
+            "unknown control chords are left alone"
+        );
+        assert!(!s.handle_key(KeyEvent::new(KeyCode::Char('x'), KeyModifiers::ALT)));
+        assert!(!s.handle_key(key(KeyCode::Enter)) && !s.handle_key(key(KeyCode::Tab)));
+        let release = KeyEvent::new_with_kind(
+            KeyCode::Char('z'),
+            KeyModifiers::NONE,
+            KeyEventKind::Release,
+        );
+        assert!(!s.handle_key(release));
+        assert!(s.is_empty());
     }
 }

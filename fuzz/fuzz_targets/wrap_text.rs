@@ -20,6 +20,11 @@ fuzz_target!(|data: (&str, u8, u8, u8)| {
     if width > 0 {
         assert_eq!(squeeze(&lines.concat()), squeeze(text));
     }
+    // Validation and strength never panic, and a valid password has no problem to report.
+    let strength = tui_dialogs::Strength::of(text);
+    assert!(strength.bars() >= 1);
+    let policy = tui_dialogs::Validator::password();
+    assert_eq!(policy.is_valid(text), policy.check(text).is_empty());
     let area = Rect::new(0, 0, u16::from(area_w), u16::from(area_h));
     let dialog = tui_dialogs::Dialog::new("t").message(text.to_owned()).buttons(["a", "b"]).hint("h");
     dialog.render(area, &mut Buffer::empty(area));
@@ -38,6 +43,14 @@ fuzz_target!(|data: (&str, u8, u8, u8)| {
         tui_dialogs::Dialog::choose_many(text.to_owned(), items, &choices),
         tui_dialogs::Dialog::progress_bar("p", f64::from(area_w) / 100.0 - 1.0),
         tui_dialogs::Dialog::busy("b", usize::from(area_h) * 31),
+        tui_dialogs::Dialog::set_password(
+            text.to_owned(),
+            &input,
+            &input,
+            usize::from(w),
+            w % 2 == 0,
+            &tui_dialogs::Validator::password_strict(),
+        ),
     ] {
         d.render(area, &mut Buffer::empty(area));
     }

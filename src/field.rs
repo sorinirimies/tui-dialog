@@ -1,5 +1,5 @@
 //! The interactive rows a [`Dialog`](crate::Dialog) can carry between its message and its
-//! buttons: a text [`Input`], a list of [`Choices`] and a [`Progress`] bar.
+//! buttons: a text [`Input`], a [`Form`] of several, a list of [`Choices`] and a [`Progress`] bar.
 
 use std::borrow::Cow;
 
@@ -10,13 +10,16 @@ use ratatui::{
 };
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-use crate::{ChoiceState, InputState};
+use crate::{ChoiceState, InputState, Strength};
 
 /// Colours the dialog hands to its content.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Palette {
     pub accent: Color,
     pub muted: Color,
+    pub error: Color,
+    pub warning: Color,
+    pub success: Color,
 }
 
 fn clamp_u16(n: usize) -> u16 {
@@ -46,6 +49,10 @@ pub struct Input<'a> {
     label: Cow<'a, str>,
     placeholder: Cow<'a, str>,
     mask: Option<char>,
+    reveal: bool,
+    focused: bool,
+    error: Option<Cow<'a, str>>,
+    strength: Option<Strength>,
     style: Style,
 }
 
@@ -58,6 +65,10 @@ impl<'a> Input<'a> {
             label: Cow::Borrowed(""),
             placeholder: Cow::Borrowed(""),
             mask: None,
+            reveal: false,
+            focused: true,
+            error: None,
+            strength: None,
             style: Style::new(),
         }
     }
@@ -89,6 +100,35 @@ impl<'a> Input<'a> {
         self.mask('•')
     }
 
+    /// Show the real text although the field is masked (a "show password" toggle).
+    #[must_use]
+    pub const fn reveal(mut self, reveal: bool) -> Self {
+        self.reveal = reveal;
+        self
+    }
+
+    /// Whether this field has the cursor (default yes). In a [`Form`] only one does.
+    #[must_use]
+    pub const fn focused(mut self, focused: bool) -> Self {
+        self.focused = focused;
+        self
+    }
+
+    /// A problem with the text: the field turns red and the message shows under it.
+    /// `None` clears it. Get the message from a [`Validator`](crate::Validator).
+    #[must_use]
+    pub fn error(mut self, error: Option<impl Into<Cow<'a, str>>>) -> Self {
+        self.error = error.map(Into::into);
+        self
+    }
+
+    /// Show a four-bar strength meter under the field (see [`Strength::of`]).
+    #[must_use]
+    pub const fn strength(mut self, strength: Strength) -> Self {
+        self.strength = Some(strength);
+        self
+    }
+
     /// Style of the field (default underlined).
     #[must_use]
     pub const fn style(mut self, style: Style) -> Self {
@@ -96,53 +136,67 @@ impl<'a> Input<'a> {
         self
     }
 
-    fn label_cols(&self, available: u16) -> u16 {
+    fn label_width(&self) -> u16 {
         if self.label.is_empty() {
             0
         } else {
-            clamp_u16(self.label.width() + 1).min(available / 2)
+            clamp_u16(self.label.width() + 1)
         }
     }
 
     pub(crate) fn natural_width(&self) -> u16 {
-        let label = if self.label.is_empty() {
-            0
-        } else {
-            self.label.width() + 1
-        };
-        clamp_u16(label + 24)
+        let msg = self.error.as_ref().map_or(0, |e| e.width() + 2);
+        self.label_width().saturating_add(24).max(clamp_u16(msg))
     }
 
-    const HEIGHT: u16 = 1;
+    pub(crate) fn height(&self) -> u16 {
+        1 + u16::from(self.error.is_some()) + u16::from(self.strength.is_some())
+    }
 
     pub(crate) fn render(&self, area: Rect, buf: &mut Buffer, pal: &Palette) {
+        self.render_in(area, buf, pal, self.label_width());
+    }
+
+    /// `label_cols` is how many columns the label column takes (a form aligns its fields).
+    pub(crate) fn render_in(&self, area: Rect, buf: &mut Buffer, pal: &Palette, label_cols: u16) {
         if area.is_empty() {
             return;
         }
-        let lw = self.label_cols(area.width);
+        let lw = if label_cols == 0 {
+            0
+        } else {
+            label_cols.min(area.width / 2)
+        };
+        let label_color = if self.error.is_some() {
+            pal.error
+        } else {
+            pal.accent
+        };
         if lw > 0 {
             buf.set_stringn(
                 area.x,
                 area.y,
                 &self.label,
                 usize::from(lw - 1),
-                Style::new().fg(pal.accent),
+                Style::new().fg(label_color),
             );
         }
         let field = Rect::new(area.x + lw, area.y, area.width - lw, 1);
         if field.is_empty() {
             return;
         }
-        let base = Style::new()
-            .add_modifier(Modifier::UNDERLINED)
-            .patch(self.style);
-        buf.set_style(field, base);
+        let mut base = Style::new().add_modifier(Modifier::UNDERLINED);
+        if self.error.is_some() {
+            base = base.fg(pal.error);
+        }
+        buf.set_style(field, base.patch(self.style));
 
+        let mask = if self.reveal { None } else { self.mask };
         let chars: Vec<char> = self
             .state
             .value()
             .chars()
-            .map(|c| self.mask.unwrap_or(c))
+            .map(|c| mask.unwrap_or(c))
             .collect();
         let cur = self.state.cursor().min(chars.len());
         let cols = usize::from(field.width);
@@ -165,13 +219,133 @@ impl<'a> Input<'a> {
             let shown: String = chars[start..].iter().collect();
             buf.set_stringn(field.x, field.y, shown, cols, Style::new());
         }
-        let cx = field.x + clamp_u16(span);
-        let cw = chars.get(cur).map_or(1, |c| char_width(*c).max(1));
-        let cw = clamp_u16(cw).min(field.right().saturating_sub(cx));
-        buf.set_style(
-            Rect::new(cx, field.y, cw, 1),
-            Style::new().add_modifier(Modifier::REVERSED),
-        );
+        if self.focused {
+            let cx = field.x + clamp_u16(span);
+            let cw = chars.get(cur).map_or(1, |c| char_width(*c).max(1));
+            let cw = clamp_u16(cw).min(field.right().saturating_sub(cx));
+            buf.set_style(
+                Rect::new(cx, field.y, cw, 1),
+                Style::new().add_modifier(Modifier::REVERSED),
+            );
+        }
+
+        let mut y = area.y + 1;
+        if let Some(e) = &self.error {
+            if y < area.bottom() {
+                let text = format!("✖ {e}");
+                let style = Style::new().fg(pal.error);
+                buf.set_stringn(field.x, y, text, usize::from(field.width), style);
+            }
+            y += 1;
+        }
+        if let Some(st) = self.strength
+            && y < area.bottom()
+        {
+            let color = match st {
+                Strength::Weak => pal.error,
+                Strength::Fair => pal.warning,
+                Strength::Good | Strength::Strong => pal.success,
+            };
+            let bar: String = (0..4)
+                .map(|i| if i < st.bars() { '█' } else { '░' })
+                .collect();
+            buf.set_stringn(field.x, y, &bar, 4, Style::new().fg(color));
+            let name = st.to_string();
+            let room = usize::from(field.width.saturating_sub(5));
+            buf.set_stringn(field.x + 5, y, name, room, Style::new().fg(color));
+        }
+    }
+}
+
+// ── Form ────────────────────────────────────────────────────────────────────
+
+/// Several [`Input`]s stacked, their labels aligned in one column, one of them focused (it
+/// alone shows the cursor). Move the focus with [`FormState`](crate::FormState).
+///
+/// ```
+/// use tui_dialogs::{Dialog, Form, FormState, Input, InputState};
+/// let (user, host) = (InputState::with_text("ada"), InputState::new());
+/// let focus = FormState::new(2);
+/// let dialog = Dialog::new("Connect")
+///     .form(Form::new([
+///         Input::new(&user).label("User:"),
+///         Input::new(&host).label("Host:").placeholder("example.org"),
+///     ]).focus(focus.focus()))
+///     .buttons(["Connect", "Cancel"]);
+/// # let _ = dialog;
+/// ```
+#[derive(Debug, Clone)]
+pub struct Form<'a> {
+    fields: Vec<Input<'a>>,
+    focus: usize,
+    gap: u16,
+}
+
+impl<'a> Form<'a> {
+    /// A form of `fields`, the first focused, no gap between them.
+    #[must_use]
+    pub fn new(fields: impl IntoIterator<Item = Input<'a>>) -> Self {
+        Self {
+            fields: fields.into_iter().collect(),
+            focus: 0,
+            gap: 0,
+        }
+    }
+
+    /// The focused field (`0`-based; clamped).
+    #[must_use]
+    pub const fn focus(mut self, index: usize) -> Self {
+        self.focus = index;
+        self
+    }
+
+    /// Blank rows between the fields (default 0).
+    #[must_use]
+    pub const fn gap(mut self, rows: u16) -> Self {
+        self.gap = rows;
+        self
+    }
+
+    fn label_cols(&self) -> u16 {
+        self.fields
+            .iter()
+            .map(Input::label_width)
+            .max()
+            .unwrap_or(0)
+    }
+
+    pub(crate) fn natural_width(&self) -> u16 {
+        let widest = self
+            .fields
+            .iter()
+            .map(|f| f.natural_width().saturating_sub(f.label_width()))
+            .max();
+        self.label_cols().saturating_add(widest.unwrap_or(0))
+    }
+
+    pub(crate) fn height(&self) -> u16 {
+        let rows: u16 = self
+            .fields
+            .iter()
+            .map(Input::height)
+            .fold(0, u16::saturating_add);
+        let gaps = clamp_u16(self.fields.len().saturating_sub(1)).saturating_mul(self.gap);
+        rows.saturating_add(gaps)
+    }
+
+    pub(crate) fn render(&self, area: Rect, buf: &mut Buffer, pal: &Palette) {
+        let lw = self.label_cols();
+        let focus = self.focus.min(self.fields.len().saturating_sub(1));
+        let mut y = area.y;
+        for (i, f) in self.fields.iter().enumerate() {
+            if y >= area.bottom() {
+                break;
+            }
+            let h = f.height().min(area.bottom() - y);
+            let field = f.clone().focused(i == focus);
+            field.render_in(Rect::new(area.x, y, area.width, h), buf, pal, lw);
+            y = y.saturating_add(h).saturating_add(self.gap);
+        }
     }
 }
 
@@ -439,6 +613,7 @@ impl Progress {
 #[derive(Debug, Clone)]
 pub(crate) enum Content<'a> {
     Input(Input<'a>),
+    Form(Form<'a>),
     Choices(Choices<'a>),
     Progress(Progress),
 }
@@ -446,7 +621,8 @@ pub(crate) enum Content<'a> {
 impl Content<'_> {
     pub(crate) fn height(&self) -> u16 {
         match self {
-            Self::Input(_) => Input::HEIGHT,
+            Self::Input(c) => c.height(),
+            Self::Form(c) => c.height(),
             Self::Choices(c) => c.height(),
             Self::Progress(_) => Progress::HEIGHT,
         }
@@ -455,6 +631,7 @@ impl Content<'_> {
     pub(crate) fn natural_width(&self) -> u16 {
         match self {
             Self::Input(c) => c.natural_width(),
+            Self::Form(c) => c.natural_width(),
             Self::Choices(c) => c.natural_width(),
             Self::Progress(_) => Progress::WIDTH,
         }
@@ -463,6 +640,7 @@ impl Content<'_> {
     pub(crate) fn render(&self, area: Rect, buf: &mut Buffer, pal: &Palette) {
         match self {
             Self::Input(c) => c.render(area, buf, pal),
+            Self::Form(c) => c.render(area, buf, pal),
             Self::Choices(c) => c.render(area, buf, pal),
             Self::Progress(c) => c.render(area, buf, pal),
         }
@@ -476,6 +654,9 @@ mod tests {
     const PAL: Palette = Palette {
         accent: Color::Cyan,
         muted: Color::DarkGray,
+        error: Color::Red,
+        warning: Color::Yellow,
+        success: Color::Green,
     };
 
     fn row(buf: &Buffer, y: u16, w: u16) -> String {

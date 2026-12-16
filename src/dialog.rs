@@ -1,5 +1,7 @@
 use std::borrow::Cow;
 
+#[cfg(feature = "crossterm")]
+use ratatui::crossterm::event::MouseEvent;
 use ratatui::{
     buffer::Buffer,
     layout::{Alignment, Rect},
@@ -11,8 +13,8 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::field::{Content, Palette};
 use crate::{
-    Anchor, Button, Choices, DialogSize, DialogState, DialogTheme, Input, Progress, Size, Tone,
-    wrap_text,
+    Anchor, Button, Choices, DialogSize, DialogState, DialogTheme, Form, Input, Progress, Size,
+    Tone, wrap_text,
 };
 
 /// What goes in front of the title.
@@ -203,6 +205,13 @@ impl<'a> Dialog<'a> {
     #[must_use]
     pub fn input(mut self, input: Input<'a>) -> Self {
         self.content = Some(Content::Input(input));
+        self
+    }
+
+    /// Several text fields between the message and the buttons (see [`Form`]).
+    #[must_use]
+    pub fn form(mut self, form: Form<'a>) -> Self {
+        self.content = Some(Content::Form(form));
         self
     }
 
@@ -539,6 +548,26 @@ impl<'a> Dialog<'a> {
             .position(|r| r.contains(pos))
     }
 
+    /// Select and press the button a left click lands on, when drawn in `area`. Returns
+    /// `Some(DialogEvent::Pressed(i))` on a click on button `i`, else `None`.
+    #[cfg(feature = "crossterm")]
+    #[must_use]
+    pub fn handle_mouse(
+        &self,
+        state: &mut DialogState,
+        area: Rect,
+        mouse: MouseEvent,
+    ) -> Option<crate::DialogEvent> {
+        use ratatui::crossterm::event::{MouseButton, MouseEventKind};
+        if mouse.kind != MouseEventKind::Down(MouseButton::Left) {
+            return None;
+        }
+        let i = self.button_at(area, mouse.column, mouse.row)?;
+        state.sync(self.buttons.len());
+        state.select(i);
+        Some(crate::DialogEvent::Pressed(i))
+    }
+
     // ── Internals ──────────────────────────────────────────────────────────
 
     fn accent(&self) -> ratatui::style::Color {
@@ -846,6 +875,9 @@ impl<'a> Dialog<'a> {
             let pal = Palette {
                 accent: self.accent(),
                 muted: self.theme.muted_color(),
+                error: self.theme.color(Tone::Error),
+                warning: self.theme.color(Tone::Warning),
+                success: self.theme.color(Tone::Success),
             };
             content.render(rect, buf, &pal);
         }

@@ -7,7 +7,7 @@
 use std::time::Duration;
 
 use color_eyre::Result;
-use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     layout::{Alignment, Constraint, Layout},
@@ -16,11 +16,11 @@ use ratatui::{
     widgets::{Block, BorderType, Borders, List, ListItem, Padding, Paragraph},
 };
 use tui_dialogs::{
-    Anchor, Button, ChoiceState, Dialog, DialogSize, DialogState, DialogTheme, InputState, Size,
-    Tone,
+    Anchor, Button, ChoiceState, Dialog, DialogSize, DialogState, DialogTheme, Form, FormState,
+    Input, InputState, Rule, Size, Tone, Validator,
 };
 
-const NAMES: [&str; 15] = [
+const NAMES: [&str; 17] = [
     "Confirm",
     "Saved",
     "Error",
@@ -36,6 +36,8 @@ const NAMES: [&str; 15] = [
     "Danger",
     "Yes/No/Cancel",
     "Info",
+    "New password",
+    "Connect form",
 ];
 const SIZES: [DialogSize; 5] = [
     DialogSize::Small,
@@ -64,6 +66,12 @@ struct App {
     secret: InputState,
     open_with: ChoiceState,
     files: ChoiceState,
+    new_pw: InputState,
+    new_pw2: InputState,
+    user: InputState,
+    host: InputState,
+    form: FormState,
+    reveal: bool,
     tick: usize,
 }
 
@@ -77,6 +85,12 @@ impl App {
             secret: InputState::new(),
             open_with: ChoiceState::new(4),
             files: ChoiceState::new(FILES.len()),
+            new_pw: InputState::new(),
+            new_pw2: InputState::new(),
+            user: InputState::with_text("ada"),
+            host: InputState::new(),
+            form: FormState::new(2),
+            reveal: false,
             tick: 0,
         }
     }
@@ -85,17 +99,26 @@ impl App {
         self.style = style % NAMES.len();
         self.size = None;
         self.buttons = DialogState::new(0);
+        self.form = FormState::new(2);
     }
 
     fn typing(&self) -> bool {
-        matches!(self.style, 6 | 7)
+        matches!(self.style, 6 | 7 | 15 | 16)
+    }
+
+    fn is_form(&self) -> bool {
+        matches!(self.style, 15 | 16)
     }
 
     fn input(&mut self) -> &mut InputState {
-        if self.style == 6 {
-            &mut self.name
-        } else {
-            &mut self.secret
+        let second = self.form.focus() == 1;
+        match (self.style, second) {
+            (6, _) => &mut self.name,
+            (15, false) => &mut self.new_pw,
+            (15, true) => &mut self.new_pw2,
+            (16, false) => &mut self.user,
+            (16, true) => &mut self.host,
+            _ => &mut self.secret,
         }
     }
 
@@ -176,6 +199,47 @@ impl App {
                 Dialog::danger("Delete permanently", "This cannot be undone.").hint("Esc cancels")
             }
             13 => Dialog::yes_no_cancel("Unsaved changes", "Save before closing?"),
+            15 => Dialog::set_password(
+                "Choose a password",
+                &self.new_pw,
+                &self.new_pw2,
+                self.form.focus(),
+                self.reveal,
+                &Validator::password(),
+            )
+            .hint("↑/↓ field · Ctrl+R show · Tab next dialog"),
+            16 => {
+                let user_rules = Validator::new()
+                    .rule(Rule::MinLen(3))
+                    .rule(Rule::NoWhitespace);
+                let host_rules =
+                    Validator::new()
+                        .rule(Rule::NoWhitespace)
+                        .rule(Rule::Custom(|t| {
+                            t.contains('/')
+                                .then(|| "A host name, not a path".to_owned())
+                        }));
+                let user_err = (!self.user.is_empty())
+                    .then(|| user_rules.first_error(self.user.value()))
+                    .flatten();
+                let host_err = host_rules.first_error(self.host.value());
+                Dialog::new("Connect")
+                    .tone(Tone::Info)
+                    .message("Both fields are checked while you type.")
+                    .form(
+                        Form::new([
+                            Input::new(&self.user).label("User:").error(user_err),
+                            Input::new(&self.host)
+                                .label("Host:")
+                                .placeholder("example.org")
+                                .error(host_err),
+                        ])
+                        .focus(self.form.focus())
+                        .gap(1),
+                    )
+                    .buttons(["Connect", "Cancel"])
+                    .hint("↑/↓ field · Tab next dialog")
+            }
             _ => Dialog::info("About", "tui-dialogs: dialogs for Ratatui."),
         };
         match self.size {
@@ -243,43 +307,34 @@ fn draw(frame: &mut Frame, app: &mut App) {
 }
 
 /// Returns `false` to quit.
-fn key(app: &mut App, code: KeyCode, mods: KeyModifiers) -> bool {
+fn key(app: &mut App, k: KeyEvent) -> bool {
     let typing = app.typing();
-    match code {
+    let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
+    match k.code {
         KeyCode::Esc => return false,
-        KeyCode::Char('c') if mods.contains(KeyModifiers::CONTROL) => return false,
+        KeyCode::Char('c') if ctrl => return false,
         KeyCode::Char('q') if !typing => return false,
+        KeyCode::Char('r') if ctrl => app.reveal = !app.reveal,
         KeyCode::Tab => app.goto(app.style + 1),
         KeyCode::BackTab => app.goto(app.style + NAMES.len() - 1),
         KeyCode::PageDown => app.size = Some(app.size.map_or(0, |i| (i + 1) % SIZES.len())),
         KeyCode::PageUp => app.size = None,
-        KeyCode::Char(' ') if app.list().is_some() => {
-            if let Some(l) = app.list() {
-                l.toggle();
-            }
+        KeyCode::Up | KeyCode::Down if app.is_form() => {
+            app.form.handle_key(k);
         }
-        KeyCode::Char(c) if typing => app.input().insert(c),
-        KeyCode::Backspace if typing => app.input().backspace(),
-        KeyCode::Delete if typing => app.input().delete(),
-        KeyCode::Home if typing => app.input().home(),
-        KeyCode::End if typing => app.input().end(),
-        KeyCode::Left if typing => app.input().left(),
-        KeyCode::Right if typing => app.input().right(),
         KeyCode::Down if typing => app.buttons.next(),
         KeyCode::Up if typing => app.buttons.prev(),
-        KeyCode::Down if app.list().is_some() => {
-            if let Some(l) = app.list() {
-                l.next();
-            }
+        _ if typing => {
+            app.input().handle_key(k);
         }
-        KeyCode::Up if app.list().is_some() => {
-            if let Some(l) = app.list() {
-                l.prev();
+        _ => {
+            if let Some(list) = app.list()
+                && list.handle_key(k)
+            {
+                return true;
             }
+            app.buttons.handle_key(k);
         }
-        KeyCode::Right | KeyCode::Char('l') => app.buttons.next(),
-        KeyCode::Left | KeyCode::Char('h') => app.buttons.prev(),
-        _ => {}
     }
     true
 }
@@ -296,7 +351,7 @@ fn main() -> Result<()> {
             }
             if let Event::Key(k) = event::read()?
                 && k.kind == KeyEventKind::Press
-                && !key(&mut app, k.code, k.modifiers)
+                && !key(&mut app, k)
             {
                 return Ok(());
             }

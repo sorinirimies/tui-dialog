@@ -23,6 +23,11 @@ path = "src/lib.rs"
 ratatui = { version = "0.30", default-features = false }
 unicode-width = "0.2"
 
+[features]
+default = ["crossterm"]
+# `handle_key` / `handle_mouse` on the state types, taking crossterm events (as re-exported by ratatui).
+crossterm = ["ratatui/crossterm"]
+
 [package.metadata.docs.rs]
 all-features = true
 

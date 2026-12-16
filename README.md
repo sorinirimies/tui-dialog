@@ -34,6 +34,10 @@ cargo add tui-dialogs
 
 ![Interactive](examples/vhs/generated/interactive.gif)
 
+### Validation, password strength and a form
+
+![Forms](examples/vhs/generated/forms.gif)
+
 ### Moving the button selection
 
 ![Buttons](examples/vhs/generated/buttons.gif)
@@ -78,6 +82,7 @@ One call each; every one returns a normal `Dialog`, so you can keep styling it.
 | `Dialog::danger` | red, rounded, *Delete* / *Cancel* |
 | `Dialog::prompt(title, label, &InputState)` | one-line text field, *OK* / *Cancel* |
 | `Dialog::password(title, label, &InputState)` | the same, text shown as `•` |
+| `Dialog::set_password(title, &pw, &confirm, focus, reveal, &policy)` | choose a password: strength meter, rules, confirmation |
 | `Dialog::choose(title, items, &ChoiceState)` | pick one row |
 | `Dialog::choose_many(title, items, &ChoiceState)` | tick several rows |
 | `Dialog::progress_bar(title, ratio)` | a bar with a percentage |
@@ -118,11 +123,60 @@ For a custom mix, put a field into any dialog: `.input(Input::new(&state).label(
 `.choices(Choices::new(items, &state).multi(true).max_rows(8))` or `.progress(Progress::new(0.4))`.
 A field sits between the message and the buttons.
 
+## Validation and passwords
+
+A `Validator` is a list of `Rule`s (`Required`, `MinLen`, `MaxLen`, `Uppercase`, `Lowercase`, `Digit`,
+`Symbol`, `NoWhitespace`, `NotCommon`, or your own `Custom` check). It prints nothing: ask it for the
+problems of the current text and pass the first one to `Input::error`, which turns the field red and
+shows the message under it.
+
+```rust
+use tui_dialogs::{Dialog, Input, InputState, Rule, Strength, Validator};
+
+let policy = Validator::password();           // 8+, a-z, A-Z, 0-9, not a common password
+let strict = Validator::password_strict();    // 12+, plus a symbol, no spaces
+let username = Validator::new().rule(Rule::Required).rule(Rule::MaxLen(16));
+
+let typed = InputState::with_text("hunter2");
+let error = policy.first_error(typed.value());          // Some("At least 8 characters")
+let field = Input::new(&typed)
+    .label("Password:")
+    .masked()
+    .strength(Strength::of(typed.value()))              // ███░ Good
+    .error(error);
+let dialog = Dialog::new("Sign up").input(field).buttons(["OK", "Cancel"]);
+# let _ = (strict, username, dialog);
+```
+
+`Dialog::set_password(title, &password, &confirm, focus, reveal, &policy)` is the whole "choose a
+password" dialog: two masked fields, a strength meter, the first broken rule, and
+`Passwords do not match`. Check `policy.check_confirmed(pw, again)` before you accept it.
+`Strength::of` estimates from the character classes, the length and the number of different
+characters; it is a guide for the user, not a security guarantee.
+
+`Form::new([Input, Input, …])` stacks several fields with their labels aligned and one focused
+(`FormState` moves the focus); `Dialog::form(..)` puts it in a dialog.
+
+## Key and mouse handling
+
+With the default `crossterm` feature the state types take events, so you do not write the editing
+yourself:
+
+| Call | Does |
+|---|---|
+| `InputState::handle_key` | characters, Backspace, Delete, ←/→, Home/End, Ctrl+W/U/K/A/E; ignores key releases |
+| `ChoiceState::handle_key` | ↑/↓ (`j`/`k`), PageUp/PageDown, Home/End, Space ticks |
+| `FormState::handle_key` | Tab / ↓ and Shift-Tab / ↑ move the focus |
+| `DialogState::handle_key` | ←/→ and Tab choose a button; Enter gives `DialogEvent::Pressed(i)`, Esc `Cancelled` |
+| `Dialog::handle_mouse` | a left click on a button selects and presses it |
+
+Turn the feature off (`default-features = false`) if you only want the widgets.
+
 ## Configuration
 
 | Area | Methods |
 |------|---------|
-| Content | `title`, `footer`, `message`, `lines`, `hint` (string or styled `Line`), `buttons` (strings or `Button` with its own style), `input`, `choices`, `progress` |
+| Content | `title`, `footer`, `message`, `lines`, `hint` (string or styled `Line`), `buttons` (strings or `Button` with its own style), `input`, `form`, `choices`, `progress` |
 | Colour | `tone` (`Accent`, `Info`, `Success`, `Warning`, `Error`), `color`, `theme` (`DialogTheme`: one palette for every dialog), `style`, `message_style` |
 | Frame | `borders`, `border_type`, `border_style`, `title_style`, `title_alignment`, `show_icon`, `icon`, `padding` |
 | Text | `body_alignment`, `hint_style`, `hint_alignment` |
@@ -134,7 +188,7 @@ A field sits between the message and the buttons.
 
 Also: `wrap_text` (width-aware word wrap), `fit` and `centered` (rectangles for your own popups).
 
-Try it: `cargo run --example gallery` (Tab next dialog, PgDn next size, ←/→ buttons, ↑/↓ lists, Esc quits).
+Try it: `cargo run --example gallery` (Tab next dialog, PgDn next size, ←/→ buttons, ↑/↓ lists and form fields, Ctrl+R shows a password, Esc quits).
 
 ## Development
 
