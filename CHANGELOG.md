@@ -4,6 +4,16 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.4.0](https://github.com/sorinirimies/tui-dialogs/compare/v0.3.1...v0.4.0) — 2026-12-16
+
+### ✨ Features
+
+- Validation rules, password strength, forms, key and mouse helpers ([`e4bf463`](https://github.com/sorinirimies/tui-dialogs/commit/e4bf4630d6909774ddda91aeb551df60c6005191))
+
+### 📦 Dependencies
+
+- Nightly cargo update 2026-12-15 ([`d5d273b`](https://github.com/sorinirimies/tui-dialogs/commit/d5d273bef766ecf374c23078a68af6c0d8c00191))
+
 ## [0.3.1](https://github.com/sorinirimies/tui-dialogs/compare/v0.3.0...v0.3.1) — 2026-12-14
 
 ### 📦 Dependencies

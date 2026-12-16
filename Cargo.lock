@@ -1644,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "tui-dialogs"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "color-eyre",
  "crossterm",
